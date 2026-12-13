@@ -101,6 +101,15 @@
     gap: 12px;
   }
 
+  /* Toolbar */
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
   .theme-toggle {
     background: var(--bg-tertiary);
     border: 1px solid var(--border);
@@ -281,15 +290,6 @@
     color: var(--text-primary);
   }
 
-  /* Toolbar */
-  .toolbar {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    align-items: center;
-    margin-bottom: 16px;
-  }
-
   .btn {
     background: var(--bg-tertiary);
     color: var(--text-primary);
@@ -365,6 +365,7 @@
     border-collapse: collapse;
     width: 100%;
     font-size: 13px;
+    min-width: 600px;
   }
 
   th, td {
@@ -396,6 +397,26 @@
     width: 70px;
   }
 
+  @media (max-width: 768px) {
+    .table-wrapper {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      font-size: 12px;
+    }
+
+    th, td {
+      padding: 6px 8px;
+    }
+
+    td input, td select {
+      font-size: 12px;
+      padding: 4px 6px;
+    }
+  }
+
   /* Map container with sidebar */
   .map-container {
     position: relative;
@@ -412,6 +433,7 @@
     position: relative;
     height: 75vh;
     min-width: 0;
+    touch-action: none;
   }
 
   #svgHolder svg {
@@ -419,10 +441,17 @@
     width: 100%;
     height: 100%;
     display: block;
+    will-change: transform;
   }
 
   #svgHolder svg:active {
     cursor: grabbing;
+  }
+
+  @media (max-width: 768px) {
+    #svgHolder {
+      height: 60vh;
+    }
   }
 
   /* Sidebar */
@@ -446,6 +475,10 @@
   .info-sidebar.active {
     transform: translateX(0);
     visibility: visible;
+  }
+
+  .sidebar-backdrop {
+    display: none;
   }
 
   .sidebar-header {
@@ -745,6 +778,29 @@
     stroke-width: 2;
   }
 
+  /* Edge highlight states */
+  path.edge.edge-highlight {
+    opacity: 1;
+    stroke: var(--accent);
+    stroke-width: 2.5;
+  }
+
+  path.edge.edge-dimmed {
+    opacity: 0.1;
+  }
+
+  path.edge.edge-source {
+    opacity: 1;
+    stroke: var(--success);
+    stroke-width: 2.5;
+  }
+
+  path.edge.edge-target {
+    opacity: 1;
+    stroke: var(--danger);
+    stroke-width: 2.5;
+  }
+
   .colhead {
     font-size: 13px;
     font-weight: 600;
@@ -917,8 +973,15 @@
   /* Responsive */
   @media (max-width: 768px) {
     header {
-      flex-direction: column;
-      align-items: flex-start;
+      padding: 12px 16px;
+    }
+
+    .header-left h1 {
+      font-size: 18px;
+    }
+
+    .header-left p {
+      font-size: 12px;
     }
 
     .header-right {
@@ -927,12 +990,35 @@
     }
 
     main {
-      padding: 16px;
+      padding: 12px 16px;
     }
 
     .upload-section {
-      padding: 24px;
-      margin: 24px auto;
+      padding: 20px 16px;
+      margin: 16px auto;
+      max-width: 100%;
+    }
+
+    .card {
+      padding: 16px;
+    }
+
+    .card-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .toolbar {
+      width: 100%;
+      gap: 6px;
+    }
+
+    .btn {
+      padding: 8px 12px;
+      font-size: 12px;
+      flex: 1;
+      min-width: 60px;
     }
 
     .info-sidebar {
@@ -942,14 +1028,34 @@
       left: 0;
       top: auto;
       bottom: 0;
-      height: 60vh;
+      height: 70vh;
       border-left: none;
       border-top: 1px solid var(--border);
       transform: translateY(100%);
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     }
 
     .info-sidebar.active {
       transform: translateY(0);
+    }
+
+    .sidebar-backdrop {
+      display: block;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 9;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .sidebar-backdrop.active {
+      opacity: 1;
+      visibility: visible;
     }
 
     .status-buttons {
@@ -959,7 +1065,87 @@
     .status-btn {
       width: 100%;
     }
+
+    .legend {
+      gap: 8px;
+      font-size: 11px;
+    }
+
+    .progress-box {
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .aside-group {
+      flex: 1 1 100%;
+      min-width: 100%;
+    }
+
+    .aside-card {
+      width: calc(50% - 6px);
+    }
   }
+
+  @media (max-width: 480px) {
+    .aside-card {
+      width: 100%;
+    }
+
+    .toolbar {
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      flex: 1 1 calc(50% - 3px);
+    }
+  }
+
+  #svgHolder svg { max-width:none; }
+  #svgHolder.moving * { transition:none !important; }
+  #svgHolder path.edge:not(.edge-dimmed):not(.edge-source):not(.edge-target) { opacity:var(--eo,1); }
+  #svgHolder.colored path.edge:not(.edge-source):not(.edge-target):not(.edge-highlight) { stroke:var(--ec); }
+  .info-sidebar { position:fixed; z-index:1001; }
+  .sidebar-backdrop { z-index:1000; }
+  .arrow-panel { margin-bottom:12px; }
+  .arrow-panel summary { cursor:pointer; font-weight:600; }
+  .tabs, .arrow-actions { display:flex; gap:8px; margin:10px 0; }
+  .tabs .btn, .arrow-actions .btn { flex:1; }
+  .btn.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  #arrowCtrls { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; font-size:.85rem; }
+  #arrowCtrls label { display:grid; grid-template-columns:1fr auto; gap:4px; }
+  #arrowCtrls input { grid-column:1/-1; width:100%; height:28px; accent-color:var(--accent); }
+  .check { display:block; margin-top:10px; font-size:.85rem; }
+  #svgHolder .node.off-chain { opacity:.25; }
+  #progressBox { display:block; }
+  .pbar { height:8px; background:var(--bg-tertiary); border-radius:4px; overflow:hidden; margin-bottom:12px; }
+  .pbar i { display:block; height:100%; background:var(--success); }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:12px; }
+  .stat b { display:block; font-size:1.4rem; color:var(--text-primary); }
+  .keys { margin-top:12px; }
+  @media (max-width:768px) {
+    header { padding:10px 12px; }
+    header p { display:none; }
+    main { padding:8px; }
+    .card { padding:12px; }
+    #mapSection .card-header { display:block; }
+    #mapSection .card-header .toolbar { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:8px; }
+    .btn { min-height:44px; }
+    #svgHolder { height:65vh; height:65svh; }
+    .legend { gap:8px; font-size:.75rem; }
+    .stats { grid-template-columns:repeat(2,1fr); }
+    .arrow-panel summary { padding:10px 0; }
+    .arrow-panel[open] { position:fixed; left:0; right:0; bottom:0; z-index:900; max-height:48svh; overflow-y:auto;
+      margin:0; padding:4px 14px calc(12px + env(safe-area-inset-bottom));
+      background:var(--bg-secondary); border-top:2px solid var(--accent); border-radius:14px 14px 0 0; }
+    .arrow-panel[open] summary::after { content:" (toque para fechar)"; font-weight:400; }
+    .info-sidebar { height:75svh; padding-bottom:calc(20px + env(safe-area-inset-bottom)); }
+    .status-btn { min-height:44px; }
+  }
+  #svgHolder path.edge, #svgHolder .node, #svgHolder .node * { transition:none; }
+  #svgHolder path.edge { stroke-width:var(--ew,2.5); }
+  #svgHolder path.edge:not(.edge-source):not(.edge-target):not(.edge-highlight) { stroke:var(--text-secondary); }
+  #svgHolder.colored path.edge:not(.edge-source):not(.edge-target):not(.edge-highlight) { stroke:var(--ec); }
+  #svgHolder path.edge.edge-source, #svgHolder path.edge.edge-target, #svgHolder path.edge.edge-highlight { stroke-width:calc(var(--ew,2.5) * 1px + 1.5px); }
 </style>
 </head>
 <body>
@@ -1025,43 +1211,6 @@
     </div>
   </div>
 
-  <!-- Review Section -->
-  <section class="card hidden" id="reviewSection">
-    <div class="card-header">
-      <h2>Revisar Disciplinas</h2>
-    </div>
-    <details class="review-details">
-      <summary>Corrigir informações extraídas (abrir se algum pré-requisito ficou errado)</summary>
-      <div class="hint">
-        A coluna "Equivalentes" (códigos antigos, prefixo ARA) é descartada automaticamente. A coluna de pré-requisitos foi extraída por heurística —
-        em disciplinas com várias alternativas "ou"/"eh" encadeadas pode haver erro. Corrija os códigos (separados por vírgula) e clique em "Atualizar mapa".
-      </div>
-      <div class="toolbar" style="margin: 12px 0;">
-        <button class="btn" id="btnAddRow" type="button">+ Adicionar disciplina</button>
-        <span id="countInfo" class="hint"></span>
-      </div>
-      <div class="table-wrapper">
-        <table id="reviewTable">
-          <thead>
-            <tr>
-              <th style="width: 100px">Fase</th>
-              <th style="width: 100px">Código</th>
-              <th>Nome</th>
-              <th style="width: 70px">Tipo</th>
-              <th style="width: 70px">H/A</th>
-              <th style="width: 200px">Pré-requisitos</th>
-              <th style="width: 40px"></th>
-            </tr>
-          </thead>
-          <tbody id="reviewBody"></tbody>
-        </table>
-      </div>
-      <div class="toolbar" style="margin-top: 14px;">
-        <button class="btn btn-primary" id="btnGenerate">Atualizar mapa</button>
-      </div>
-    </details>
-  </section>
-
   <!-- Map Section -->
   <section class="card hidden" id="mapSection">
     <div class="card-header">
@@ -1070,12 +1219,21 @@
         <button class="btn" id="btnZoomIn" type="button">+</button>
         <button class="btn" id="btnZoomOut" type="button">-</button>
         <button class="btn" id="btnZoomReset" type="button">Reset</button>
-        <button class="btn" id="btnDownload" type="button">Baixar SVG</button>
+        <button class="btn" id="btnFitToScreen" type="button">Ajustar à tela</button>
+        <button class="btn" id="btnChain" type="button" aria-pressed="false">Cadeia inteira</button>
+        <button class="btn" id="btnPDF" type="button">Baixar PDF</button>
+        <button class="btn" id="btnPNG" type="button">Baixar foto</button>
         <button class="btn btn-danger" id="btnClearStatus" type="button">Limpar progresso</button>
       </div>
     </div>
+    <details class="arrow-panel"><summary>Ajustar setas</summary>
+      <div class="tabs" id="arrowTabs"></div>
+      <div id="arrowCtrls"></div>
+      <label class="check"><input type="checkbox" id="arrowColors"> Cor por disciplina de origem</label>
+      <div class="arrow-actions"><button class="btn" type="button" id="btnSeed">Sortear desvio</button><button class="btn" type="button" id="btnArrowReset">Restaurar padrão</button></div></details>
     <div class="map-container">
       <div id="svgHolder"></div>
+      <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
       <div class="info-sidebar" id="infoSidebar">
         <div class="sidebar-header">
           <div>
@@ -1139,10 +1297,48 @@
   </section>
 
   <div id="status"></div>
+  <!-- Review Section -->
+  <section class="card hidden" id="reviewSection">
+    <div class="card-header">
+      <h2>Corrigir disciplinas</h2>
+    </div>
+    <details class="review-details">
+      <summary>Corrigir informações extraídas (abrir se algum pré-requisito ficou errado)</summary>
+      <div class="hint">
+        A coluna "Equivalentes" (códigos antigos, prefixo ARA) é descartada automaticamente. A coluna de pré-requisitos foi extraída por heurística —
+        em disciplinas com várias alternativas "ou"/"eh" encadeadas pode haver erro. Corrija os códigos (separados por vírgula) e clique em "Atualizar mapa".
+      </div>
+      <div class="toolbar" style="margin: 12px 0;">
+        <button class="btn" id="btnAddRow" type="button">+ Adicionar disciplina</button>
+        <span id="countInfo" class="hint"></span>
+      </div>
+      <div class="table-wrapper">
+        <table id="reviewTable">
+          <thead>
+            <tr>
+              <th style="width: 100px">Fase</th>
+              <th style="width: 100px">Código</th>
+              <th>Nome</th>
+              <th style="width: 70px">Tipo</th>
+              <th style="width: 70px">H/A</th>
+              <th style="width: 200px">Pré-requisitos</th>
+              <th style="width: 40px"></th>
+            </tr>
+          </thead>
+          <tbody id="reviewBody"></tbody>
+        </table>
+      </div>
+      <div class="toolbar" style="margin-top: 14px;">
+        <button class="btn btn-primary" id="btnGenerate">Atualizar mapa</button>
+      </div>
+    </details>
+  </section>
+
   <div id="warnings"></div>
 
 </main>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
@@ -1184,6 +1380,26 @@ try {
   courseStatus = JSON.parse(localStorage.getItem('unipathStatus') || '{}'); 
 } catch(e){ 
   courseStatus = {}; 
+}
+
+const ARROW_DEF = {lane:12,gutter:120,rowGap:24,ports:60,jitter:0,radius:6,alpha:100,width:2.5,head:10,speed:150,seed:1,colors:false};
+let arrowCfg = {...ARROW_DEF}, lastMain = null;
+try {
+  const saved = JSON.parse(localStorage.getItem('unipathArrows') || '{}');
+  if (!saved.width) delete saved.alpha; // ajustes antigos voltam a 100% de opacidade
+  Object.assign(arrowCfg, saved);
+} catch(e){}
+function rnd(a,b){ const x = Math.sin(a*127.1 + b*311.7 + arrowCfg.seed*74.7)*43758.5453; return (x-Math.floor(x))*2-1; }
+function roundPath(p,r){
+  p = p.filter((q,i) => !i || q[0]!==p[i-1][0] || q[1]!==p[i-1][1]);
+  let d = 'M'+p[0];
+  for (let i=1; i<p.length-1; i++){
+    const [a,b,c] = [p[i-1],p[i],p[i+1]];
+    const l1 = Math.hypot(b[0]-a[0],b[1]-a[1]), l2 = Math.hypot(c[0]-b[0],c[1]-b[1]);
+    const k = Math.min(r, l1/2, l2/2);
+    d += ` L${b[0]+(a[0]-b[0])*k/l1},${b[1]+(a[1]-b[1])*k/l1} Q${b} ${b[0]+(c[0]-b[0])*k/l2},${b[1]+(c[1]-b[1])*k/l2}`;
+  }
+  return d+' L'+p[p.length-1];
 }
 
 function persistStatus(){
@@ -1647,6 +1863,8 @@ function assignLanes(items){
    LAYOUT EM CAMADAS (Sugiyama)
 ------------------------------------------------------------------- */
 function buildLayout(mainCourses){
+  CONFIG.map.colSpacing = CONFIG.map.nodeWidth + arrowCfg.gutter;
+  CONFIG.map.rowGap = arrowCfg.rowGap;
   const byPhase = {};
   mainCourses.forEach(c => { (byPhase[c.phaseKey] = byPhase[c.phaseKey] || []).push(c); });
   const colOrder = Object.keys(byPhase).sort((a,b)=> (phaseMeta[a]?phaseMeta[a].order:999) - (phaseMeta[b]?phaseMeta[b].order:999));
@@ -1760,7 +1978,7 @@ function buildLayout(mainCourses){
   });
   Object.values(byGutter).forEach(items => {
     assignLanes(items);
-    items.forEach(it => it.h.lane = it.lane);
+    items.forEach(it => { it.h.lane = it.lane; it.h.maxLane = Math.max(...items.map(i=>i.lane)); });
   });
 
   // Agrupar hops por pré-requisito original
@@ -1784,32 +2002,21 @@ function statusClassFor(code){
   return unlocked(code) ? 'status-unlocked' : 'status-locked';
 }
 
-function buildEdgePath(hopChain, pos){
-  const points = [];
-  let cx, cy;
-  
-  hopChain.forEach((h, idx) => {
-    const fromPos = pos[h.from], toPos = pos[h.to];
-    const fromMidY = fromPos.y + fromPos.h/2, toMidY = toPos.y + toPos.h/2;
-    
-    if (idx === 0){ 
-      cx = fromPos.x + fromPos.w; 
-      cy = fromMidY; 
-      points.push([cx,cy]); 
-    }
-    
-    const laneX = fromPos.x + fromPos.w + 10 + (h.lane||0)*CONFIG.map.gutterLaneSpacing;
-    
-    points.push([laneX, cy]);
-    points.push([laneX, toMidY]);
-    cy = toMidY;
-    
-    const isLast = idx === hopChain.length - 1;
-    cx = isLast ? (toPos.x - 5) : (toPos.x + toPos.w);
-    points.push([cx, cy]);
+function buildEdgePath(chain, pos, id, outOff, inOff){
+  const points = [], gutter = arrowCfg.gutter;
+  const midY = k => pos[k].y + pos[k].h/2 + (pos[k].isDummy ? rnd(id, pos[k].col)*arrowCfg.jitter : 0);
+  let cy;
+  chain.forEach((h, i) => {
+    const from = pos[h.from], to = pos[h.to], last = i === chain.length-1;
+    if (!i){ cy = midY(h.from) + outOff; points.push([from.x+from.w, cy]); }
+    const ty = midY(h.to) + (last ? inOff : 0);
+    const step = Math.min(arrowCfg.lane, (gutter-24)/Math.max(1, h.maxLane));
+    let x = from.x + from.w + 10 + (h.lane||0)*step + rnd(id, i+50)*arrowCfg.jitter;
+    x = Math.max(from.x+from.w+6, Math.min(x, from.x+from.w+gutter-12));
+    points.push([x,cy], [x,ty], [last ? to.x-5 : to.x+to.w, ty]);
+    cy = ty;
   });
-  
-  return 'M' + points.map(p=>p.join(',')).join(' L');
+  return roundPath(points, arrowCfg.radius);
 }
 
 function renderSVG(layout){
@@ -1817,7 +2024,7 @@ function renderSVG(layout){
 
   const maxColBottom = {};
   colOrder.forEach((k,ci) => {
-    const inCol = Object.values(pos).filter(p => p.col === ci && !p.isDummy);
+    const inCol = Object.values(pos).filter(p => p.col === ci);
     maxColBottom[ci] = inCol.length ? Math.max(...inCol.map(p => p.y+p.h)) : 60;
   });
   const maxBottom = Math.max(60, ...Object.values(maxColBottom));
@@ -1829,11 +2036,23 @@ function renderSVG(layout){
     parts.push(`<text x="${ci*CONFIG.map.colSpacing + CONFIG.map.nodeWidth/2}" y="20" text-anchor="middle" class="colhead">${esc(label)}</text>`);
   });
 
+  // distribui as pontas pela altura da caixa, na ordem do outro extremo
+  const offs = {};
+  ['src','tgt'].forEach(side => {
+    const other = side === 'src' ? 'tgt' : 'src', groups = {};
+    origEdges.forEach(e => (groups[e[side]] = groups[e[side]] || []).push(e));
+    Object.entries(groups).forEach(([code, list]) => {
+      list.sort((a,b) => pos[a[other]].y - pos[b[other]].y);
+      list.forEach((e,i) => offs[side+e.id] = ((i+1)/(list.length+1)-.5) * pos[code].h * arrowCfg.ports/100);
+    });
+  });
+
   origEdges.forEach(e => {
     const chain = hopsByOrig[e.id];
     if (!chain) return;
-    const d = buildEdgePath(chain, pos);
-    parts.push(`<path d="${d}" class="edge" data-src="${esc(e.src)}" data-tgt="${esc(e.tgt)}" marker-end="url(#arrow)"/>`);
+    const d = buildEdgePath(chain, pos, e.id, offs["src"+e.id], offs["tgt"+e.id]);
+    const hue = [...e.src].reduce((n,ch) => n*31 + ch.charCodeAt(0), 7) % 360;
+    parts.push(`<path d="${d}" class="edge" style="--ec:hsl(${hue},75%,62%)" data-src="${esc(e.src)}" data-tgt="${esc(e.tgt)}" marker-end="url(#arrow)"/>`);
   });
 
   Object.entries(pos).forEach(([code, n]) => {
@@ -1844,9 +2063,9 @@ function renderSVG(layout){
     const elective = course.tipo === 'Op' ? ' elective' : '';
     const stCls = statusClassFor(code);
     const selected = selectedCourseCode === code ? ' selected' : '';
-    
+
     parts.push(`<g class="node ${stCls}${elective}${selected}" id="node-${esc(code)}" data-code="${esc(code)}" style="--course-color:${color}">
-      <title>${esc(code)} — ${esc(course.name)}${course.prereqs&&course.prereqs.length?('\nPré-requisitos: '+course.prereqs.join(', ')):''}</title>
+      <title>${esc(code)}: ${esc(course.name)}${course.prereqs&&course.prereqs.length?('\nPré-requisitos: '+course.prereqs.join(', ')):''}</title>
       <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8"/>
       <text x="${n.x+n.w/2}" y="${n.y+16}" text-anchor="middle" class="code">${esc(code)}</text>
       ${n.meta.lines.map((l,i)=>`<text x="${n.x+n.w/2}" y="${n.y+30+i*13}" text-anchor="middle" class="name">${esc(l)}</text>`).join('')}
@@ -1854,16 +2073,20 @@ function renderSVG(layout){
     </g>`);
   });
 
-  const totalW = colOrder.length*CONFIG.map.colSpacing + 40;
+  const holder = document.getElementById('svgHolder');
+  holder.classList.toggle('colored', arrowCfg.colors);
+  holder.style.setProperty('--eo', arrowCfg.alpha/100);
+  holder.style.setProperty('--ew', arrowCfg.width);
+  const totalW = (colOrder.length-1)*CONFIG.map.colSpacing + CONFIG.map.nodeWidth + 80;
   const totalH = maxBottom + 40;
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalW} ${totalH}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 0 ${totalW} ${totalH}">
     <defs>
-      <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="userSpaceOnUse">
-        <path d="M0,0 L6,3 L0,6 Z" fill="var(--text-muted)"/>
+      <marker id="arrow" viewBox="0 0 6 6" markerWidth="${arrowCfg.head}" markerHeight="${arrowCfg.head}" refX="5" refY="3" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M0,0 L6,3 L0,6 Z" fill="var(--text-secondary)"/>
       </marker>
     </defs>
-    <g id="viewport">${parts.join('')}</g>
+    ${parts.join('')}
   </svg>`;
 }
 
@@ -1882,15 +2105,24 @@ function buildLegend(){
 }
 
 function updateProgressBox(){
-  const codes = Object.keys(allCourseMeta);
-  const completo = codes.filter(c => courseStatus[c]==='completo').length;
-  const cursando = codes.filter(c => courseStatus[c]==='cursando').length;
-  const disponivel = codes.filter(c => !courseStatus[c] && unlocked(c)).length;
-  const bloqueada = codes.length - completo - cursando - disponivel;
+  const all = Object.keys(allCourseMeta), done = c => courseStatus[c]==='completo';
+  const ob = (lastMain||[]).filter(c => c.tipo !== 'Op').map(c => c.code);
+  const left = ob.filter(c => !done(c));
+  const ha = list => list.reduce((n,c) => n + (parseInt(allCourseMeta[c].ha)||0), 0);
+  const doing = all.filter(c => courseStatus[c]==='cursando');
+  const free = left.filter(c => !courseStatus[c] && unlocked(c));
+  const next = left.filter(c => !courseStatus[c] && !unlocked(c) && (allCourseMeta[c].prereqs||[]).every(p => !allCourseMeta[p] || done(p) || courseStatus[p]==='cursando'));
+  const opt = all.filter(c => allCourseMeta[c].tipo === 'Op' && done(c));
+  const pct = ha(ob) ? Math.round(100*(ha(ob)-ha(left))/ha(ob)) : 0;
+  const key = left.map(c => [c, left.filter(d => (allCourseMeta[d].prereqs||[]).includes(c)).length]).filter(x => x[1]).sort((a,b) => b[1]-a[1]).slice(0,3);
+  const stat = (n,l) => `<div class="stat"><b>${n}</b>${l}</div>`;
   document.getElementById('progressBox').innerHTML =
-    `<span><b>${completo}</b> concluídas</span><span><b>${cursando}</b> cursando</span>` +
-    `<span><b>${disponivel}</b> disponíveis</span><span><b>${bloqueada}</b> bloqueadas</span>` +
-    `<span>de <b>${codes.length}</b> total</span>`;
+    `<div class="pbar"><i style="width:${pct}%"></i></div><div class="stats">` +
+    stat(pct+'%','da carga obrigatória') + stat(left.length, `obrigatórias faltando (de ${ob.length})`) +
+    stat(ha(left),'h/a obrigatórias restantes') + stat(doing.length, `cursando (${ha(doing)} h/a)`) +
+    stat(free.length,'obrigatórias disponíveis agora') + stat(next.length,'liberam se passar nas atuais') +
+    stat(opt.length, `optativas concluídas (${ha(opt)} h/a)`) + `</div>` +
+    (key.length ? `<div class="keys">Priorize, pois destravam mais: ${key.map(([c,n]) => `<b>${esc(c)}</b> ${esc(allCourseMeta[c].name)} (${n})`).join('; ')}</div>` : '');
 }
 
 /* ---------------------------------------------------------------------
@@ -1918,6 +2150,7 @@ function regenerateMap(){
     }; 
   });
 
+  lastMain = mainCourses;
   const layout = buildLayout(mainCourses);
   document.getElementById('svgHolder').innerHTML = renderSVG(layout);
   buildLegend();
@@ -1947,7 +2180,7 @@ function renderAside(asideCourses){
     const groupEl = document.createElement('div');
     groupEl.className = 'aside-group';
     const haSum = groups[key].reduce((s,c)=> s + (parseInt(c.ha)||0), 0);
-    groupEl.innerHTML = `<h3>${esc(label)}${haSum?(' — '+haSum+' h/a'):''}</h3><div class="aside-grid"></div>`;
+    groupEl.innerHTML = `<h3>${esc(label)}${haSum?(' ('+haSum+' h/a)'):''}</h3><div class="aside-grid"></div>`;
     const grid = groupEl.querySelector('.aside-grid');
     
     groups[key].forEach(c => {
@@ -2002,7 +2235,7 @@ function selectCourse(code){
   if (!meta.equivalents || !meta.equivalents.length){
     equivContainer.innerHTML = '<span style="color:var(--text-muted)">Nenhuma equivalência</span>';
   } else {
-    equivContainer.innerHTML = meta.equivalents.map(e => 
+    equivContainer.innerHTML = meta.equivalents.map(e =>
       `<span class="prereq-tag">${esc(e)}</span>`
     ).join('');
   }
@@ -2014,15 +2247,25 @@ function selectCourse(code){
 
   refreshAllStyles();
   document.getElementById('infoSidebar').classList.add('active');
+  document.getElementById('sidebarBackdrop').classList.add('active');
+  highlightEdgesForNode(code, true);
 }
 
 function closeSidebar(){
-  selectedCourseCode = null;
   document.getElementById('infoSidebar').classList.remove('active');
+  document.getElementById('sidebarBackdrop').classList.remove('active');
+}
+
+function deselectCourse(){
+  clearTimeout(hoverTimer);
+  selectedCourseCode = null;
+  closeSidebar();
+  clearEdgeHighlights();
   refreshAllStyles();
 }
 
 document.getElementById('sidebarClose').addEventListener('click', closeSidebar);
+document.getElementById('sidebarBackdrop').addEventListener('click', closeSidebar);
 
 function refreshAllStyles(){
   Object.keys(allCourseMeta).forEach(code => {
@@ -2036,6 +2279,7 @@ function refreshAllStyles(){
     const cardEl = document.getElementById('aside-'+code);
     if (cardEl) cardEl.className = `aside-card ${cls}${elective}${selected}`;
   });
+  if (selectedCourseCode) highlightEdgesForNode(selectedCourseCode);
   updateProgressBox();
 }
 
@@ -2059,21 +2303,45 @@ document.querySelectorAll('.status-btn').forEach(btn => {
 /* ---------------------------------------------------------------------
    8. INTERAÇÃO
 --------------------------------------------------------------------- */
+let hoverTimer = null;
+function bindHover(root, selector){
+  const handle = (e, entering) => {
+    const el = e.target.closest(selector);
+    if (!el || el.contains(e.relatedTarget)) return;
+    clearTimeout(hoverTimer);
+    hoverTimer = setTimeout(() => {
+      const code = entering ? el.dataset.code : selectedCourseCode;
+      if (code) highlightEdgesForNode(code); else clearEdgeHighlights();
+    }, 0);
+  };
+  root.addEventListener('mouseover', e => handle(e, true));
+  root.addEventListener('mouseout', e => handle(e, false));
+}
+
 function attachNodeInteractions(){
   const svg = document.querySelector('#svgHolder svg');
   if (svg && !svg.dataset.bound){
+    // Click handler for node selection
     svg.addEventListener('click', (e) => {
+      if (moved){
+        e.stopPropagation();
+        moved = false;
+        return;
+      }
       const g = e.target.closest('.node');
       if (g) {
         e.stopPropagation();
         selectCourse(g.dataset.code);
       } else {
-        closeSidebar();
+        deselectCourse();
       }
     });
+
+    bindHover(svg, '.node');
+
     svg.dataset.bound = '1';
   }
-  
+
   const aside = document.getElementById('asideWrap');
   if (aside && !aside.dataset.bound){
     aside.addEventListener('click', (e) => {
@@ -2083,8 +2351,46 @@ function attachNodeInteractions(){
         selectCourse(c.dataset.code);
       }
     });
+
+    bindHover(aside, '.aside-card');
+
     aside.dataset.bound = '1';
   }
+}
+
+let chainMode = false;
+document.getElementById('btnChain').addEventListener('click', e => {
+  chainMode = !chainMode;
+  e.currentTarget.classList.toggle('on', chainMode);
+  e.currentTarget.setAttribute('aria-pressed', chainMode);
+  if (selectedCourseCode) highlightEdgesForNode(selectedCourseCode); else clearEdgeHighlights();
+});
+function chainOf(code, next){
+  const seen = new Set(), stack = [code];
+  while (stack.length) next(stack.pop()).forEach(c => { if (!seen.has(c)){ seen.add(c); stack.push(c); } });
+  return seen;
+}
+function highlightEdgesForNode(code){
+  const full = chainMode;
+  const before = !full ? new Set() : chainOf(code, c => (allCourseMeta[c]?.prereqs || []).filter(p => allCourseMeta[p]));
+  const after = !full ? new Set() : chainOf(code, c => Object.keys(allCourseMeta).filter(k => (allCourseMeta[k].prereqs || []).includes(c)));
+  document.querySelectorAll('#svgHolder path.edge').forEach(edge => {
+    const {src, tgt} = edge.dataset;
+    const isBefore = full ? before.has(src) && (tgt === code || before.has(tgt)) : tgt === code;
+    const isAfter = full ? after.has(tgt) && (src === code || after.has(src)) : src === code;
+    edge.classList.remove('edge-highlight','edge-dimmed','edge-source','edge-target');
+    edge.classList.add(isBefore ? 'edge-target' : isAfter ? 'edge-source' : 'edge-dimmed');
+    if (isBefore || isAfter) edge.parentNode.insertBefore(edge, edge.parentNode.querySelector('.node'));
+  });
+  document.querySelectorAll('#svgHolder .node').forEach(n => {
+    const c = n.dataset.code;
+    n.classList.toggle('off-chain', full && c !== code && !before.has(c) && !after.has(c));
+  });
+}
+
+function clearEdgeHighlights(){
+  document.querySelectorAll('#svgHolder path.edge').forEach(e => e.classList.remove('edge-highlight','edge-dimmed','edge-source','edge-target'));
+  document.querySelectorAll('#svgHolder .off-chain').forEach(n => n.classList.remove('off-chain'));
 }
 
 document.getElementById('btnClearStatus').addEventListener('click', () => {
@@ -2098,18 +2404,43 @@ document.getElementById('btnClearStatus').addEventListener('click', () => {
    9. ZOOM / PAN / DOWNLOAD
 --------------------------------------------------------------------- */
 let viewState = {scale:1, tx:0, ty:0};
+let moved = false;
 
 function setupPanZoom(){
-  viewState = {scale:1, tx:0, ty:0};
-  applyTransform();
+  moved = false;
   const svg = document.querySelector('#svgHolder svg');
-  if (!svg) return;
-  let dragging = false, lastX=0, lastY=0, moved=false;
+  const holder = document.getElementById('svgHolder');
+  if (!svg || !holder) return;
+  sizeSvg(svg);
+  fitToScreen();
+  let dragging = false, lastX=0, lastY=0;
+  let initialPinchDistance = null;
+  let initialScale = 1;
+  let initialPinchCenter = null;
+  let rafId = null;
+
+  function scheduleTransform(){
+    if (rafId) return;
+    rafId = requestAnimationFrame(() => {
+      applyTransform();
+      rafId = null;
+    });
+  }
 
   svg.addEventListener('wheel', (e) => {
     e.preventDefault();
+    const rect = holder.getBoundingClientRect();
+    const point = {
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top
+    };
+    const scaleRatio = viewState.scale;
     const delta = e.deltaY > 0 ? 0.9 : 1.1;
-    viewState.scale = Math.min(4, Math.max(0.2, viewState.scale*delta));
+    const newScale = Math.min(4, Math.max(0.05, viewState.scale * delta));
+    const actualDelta = newScale / scaleRatio;
+    viewState.tx = point.x - (point.x - viewState.tx) * actualDelta;
+    viewState.ty = point.y - (point.y - viewState.ty) * actualDelta;
+    viewState.scale = newScale;
     applyTransform();
   }, {passive:false});
 
@@ -2120,35 +2451,229 @@ function setupPanZoom(){
     viewState.tx += (e.clientX-lastX);
     viewState.ty += (e.clientY-lastY);
     lastX = e.clientX; lastY = e.clientY;
-    applyTransform();
+    scheduleTransform();
   });
   window.addEventListener('mouseup', () => dragging=false);
-  svg.addEventListener('click', (e) => { if (moved){ e.stopPropagation(); moved=false; } }, true);
+
+  // Touch events for mobile
+  svg.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 1) {
+      dragging = true;
+      moved = false;
+      lastX = e.touches[0].clientX;
+      lastY = e.touches[0].clientY;
+    } else if (e.touches.length === 2) {
+      initialPinchDistance = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      initialScale = viewState.scale;
+      initialPinchCenter = {
+        x: (e.touches[0].clientX + e.touches[1].clientX) / 2,
+        y: (e.touches[0].clientY + e.touches[1].clientY) / 2
+      };
+    }
+  }, {passive:true});
+
+  svg.addEventListener('touchmove', (e) => {
+    e.preventDefault();
+    if (e.touches.length === 1 && dragging) {
+      const dx = e.touches[0].clientX - lastX;
+      const dy = e.touches[0].clientY - lastY;
+      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) moved = true;
+      viewState.tx += dx * arrowCfg.speed/100;
+      viewState.ty += dy * arrowCfg.speed/100;
+      holder.classList.add('moving');
+      lastX = e.touches[0].clientX;
+      lastY = e.touches[0].clientY;
+      applyTransform();
+    } else if (e.touches.length === 2 && initialPinchDistance && initialPinchCenter) {
+      const currentDistance = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      const scaleRatio = currentDistance / initialPinchDistance;
+      const newScale = Math.min(4, Math.max(0.05, initialScale * scaleRatio));
+      const actualDelta = newScale / viewState.scale;
+
+      const rect = holder.getBoundingClientRect();
+      const point = {
+        x: initialPinchCenter.x - rect.left,
+        y: initialPinchCenter.y - rect.top
+      };
+
+      viewState.tx = point.x - (point.x - viewState.tx) * actualDelta;
+      viewState.ty = point.y - (point.y - viewState.ty) * actualDelta;
+      viewState.scale = newScale;
+      applyTransform();
+    }
+  }, {passive:false});
+
+  svg.addEventListener('touchend', (e) => {
+    if (e.touches.length === 0) {
+      dragging = false;
+      initialPinchDistance = null;
+      initialPinchCenter = null;
+      holder.classList.remove('moving');
+    } else if (e.touches.length === 1) {
+      lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
+      initialPinchDistance = null;
+    }
+  });
+}
+
+function sizeSvg(svg){
+  // viewBox de acordo com o desenho real, para centralizar na tela e na exportação
+  const bb = svg.getBBox(), m = 40;
+  if (bb.width) svg.setAttribute('viewBox', `${bb.x-m} ${bb.y-m} ${bb.width+2*m} ${bb.height+2*m}`);
+  svg.style.width = svg.viewBox.baseVal.width+'px';
+  svg.style.height = svg.viewBox.baseVal.height+'px';
 }
 
 function applyTransform(){
-  const g = document.getElementById('viewport');
-  if (!g) return;
-  g.setAttribute('transform', `translate(${viewState.tx},${viewState.ty}) scale(${viewState.scale})`);
+  const svg = document.querySelector('#svgHolder svg');
+  if (!svg) return;
+  svg.style.transform = `translate3d(${viewState.tx}px, ${viewState.ty}px, 0) scale(${viewState.scale})`;
+  svg.style.transformOrigin = '0 0';
 }
 
 document.getElementById('btnZoomIn').addEventListener('click', () => { viewState.scale = Math.min(4, viewState.scale*1.2); applyTransform(); });
-document.getElementById('btnZoomOut').addEventListener('click', () => { viewState.scale = Math.max(0.2, viewState.scale/1.2); applyTransform(); });
+document.getElementById('btnZoomOut').addEventListener('click', () => { viewState.scale = Math.max(0.05, viewState.scale/1.2); applyTransform(); });
 document.getElementById('btnZoomReset').addEventListener('click', () => { viewState = {scale:1,tx:0,ty:0}; applyTransform(); });
 
-document.getElementById('btnDownload').addEventListener('click', () => {
+function fitToScreen(){
   const svg = document.querySelector('#svgHolder svg');
-  if (!svg) return;
-  const clone = svg.cloneNode(true);
-  clone.querySelector('#viewport').removeAttribute('transform');
-  const xml = new XMLSerializer().serializeToString(clone);
-  const blob = new Blob([xml], {type:'image/svg+xml'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = 'mapa-curriculo.svg';
-  a.click();
-  URL.revokeObjectURL(url);
+  const holder = document.getElementById('svgHolder');
+  if (!svg || !holder) return;
+
+  const svgRect = holder.getBoundingClientRect();
+  const viewBox = svg.viewBox.baseVal;
+
+  const scaleX = svgRect.width / viewBox.width;
+  const scaleY = svgRect.height / viewBox.height;
+  const newScale = Math.min(scaleX, scaleY, 4);
+
+  const tx = (svgRect.width - viewBox.width * newScale) / 2;
+  const ty = (svgRect.height - viewBox.height * newScale) / 2;
+
+  viewState = {scale: newScale, tx, ty};
+  applyTransform();
+}
+
+document.getElementById('btnFitToScreen').addEventListener('click', fitToScreen);
+window.addEventListener('orientationchange', () => setTimeout(fitToScreen, 300));
+
+
+/* ---------- Painel na tela, controles de setas e exportação ---------- */
+document.body.append(document.getElementById('sidebarBackdrop'), document.getElementById('infoSidebar'));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') deselectCourse(); });
+
+const SLIDERS = [
+  ['lane','Separação entre setas verticais',4,30],
+  ['gutter','Espaço entre fases',60,320],
+  ['rowGap','Espaço entre disciplinas',12,90],
+  ['ports','Separar pontas nas caixas (%)',0,100],
+  ['jitter','Desvio aleatório',0,30],
+  ['radius','Cantos arredondados',0,20],
+  ['width','Espessura das setas',1,6],
+  ['head','Tamanho da ponta',6,18],
+  ['alpha','Opacidade das setas (%)',15,100],
+  ['speed','Velocidade do arraste no toque (%)',100,300]
+];
+const GROUPS = {'Espaçamento':['gutter','rowGap','lane'], 'Traçado':['ports','radius','jitter'], 'Visual e toque':['width','head','alpha','speed']};
+let arrowTab = 'Espaçamento';
+function buildArrowPanel(){
+  document.getElementById('arrowTabs').innerHTML = Object.keys(GROUPS).map(g => `<button type="button" class="btn${g===arrowTab?' on':''}" data-g="${g}">${g}</button>`).join('');
+  document.getElementById('arrowCtrls').innerHTML = GROUPS[arrowTab].map(key => {
+    const [k,l,a,b] = SLIDERS.find(x => x[0] === key);
+    return `<label><span>${l}</span><b id="v-${k}">${arrowCfg[k]}</b><input type="range" data-k="${k}" min="${a}" max="${b}" step="${k==='width'?0.5:1}" value="${arrowCfg[k]}"></label>`;
+  }).join('');
+  document.getElementById('arrowColors').checked = arrowCfg.colors;
+}
+document.getElementById('arrowTabs').addEventListener('click', e => {
+  if (e.target.dataset.g){ arrowTab = e.target.dataset.g; buildArrowPanel(); }
 });
+function saveArrows(){ try { localStorage.setItem('unipathArrows', JSON.stringify(arrowCfg)); } catch(e){} }
+let redrawId = null;
+function redraw(){
+  saveArrows();
+  if (redrawId) return;
+  redrawId = requestAnimationFrame(() => {
+    redrawId = null;
+    const svg = document.querySelector('#svgHolder svg');
+    if (!svg || !lastMain) return;
+    const tmp = document.createElement('div');
+    tmp.innerHTML = renderSVG(buildLayout(lastMain));
+    const next = tmp.querySelector('svg');
+    svg.innerHTML = next.innerHTML;
+    svg.setAttribute('viewBox', next.getAttribute('viewBox'));
+    sizeSvg(svg);
+    if (selectedCourseCode) highlightEdgesForNode(selectedCourseCode, true);
+  });
+}
+document.getElementById('arrowCtrls').addEventListener('input', e => {
+  const k = e.target.dataset.k;
+  arrowCfg[k] = +e.target.value;
+  document.getElementById('v-'+k).textContent = e.target.value;
+  if (k !== 'speed') redraw(); else saveArrows();
+});
+document.getElementById('arrowColors').addEventListener('change', e => { arrowCfg.colors = e.target.checked; redraw(); });
+document.getElementById('btnSeed').addEventListener('click', () => {
+  arrowCfg.seed++;
+  let v; do { v = 4 + Math.floor(Math.random()*23); } while (v === arrowCfg.jitter);
+  arrowCfg.jitter = v;
+  arrowTab = 'Traçado';
+  buildArrowPanel(); redraw();
+});
+document.getElementById('btnArrowReset').addEventListener('click', () => { arrowCfg = {...ARROW_DEF}; buildArrowPanel(); redraw(); });
+buildArrowPanel();
+
+function mapToCanvas(){
+  const svg = document.querySelector('#svgHolder svg');
+  if (!svg) return Promise.reject(new Error('sem mapa'));
+  deselectCourse();
+  const bb = svg.getBBox(), m = 40;
+  const w = Math.ceil(bb.width + 2*m), h = Math.ceil(bb.height + 2*m);
+  const clone = svg.cloneNode(true);
+  const src = svg.querySelectorAll('*'), dst = clone.querySelectorAll('*');
+  const props = ['fill','stroke','stroke-width','stroke-dasharray','opacity','font-family','font-size','font-weight','text-anchor'];
+  src.forEach((el,i) => {
+    const cs = getComputedStyle(el);
+    props.forEach(p => dst[i].style.setProperty(p, cs.getPropertyValue(p)));
+  });
+  clone.removeAttribute('style');
+  clone.setAttribute('viewBox', `${bb.x-m} ${bb.y-m} ${w} ${h}`);
+  clone.setAttribute('width', w); clone.setAttribute('height', h);
+  const bg = getComputedStyle(document.getElementById('svgHolder')).backgroundColor;
+  const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+  return new Promise((ok, fail) => {
+    const img = new Image();
+    img.onload = () => {
+      // limite de área para não estourar o canvas no celular
+      const k = Math.min(3, Math.sqrt(14e6/(w*h)));
+      const c = document.createElement('canvas');
+      c.width = w*k; c.height = h*k;
+      const g = c.getContext('2d');
+      g.fillStyle = bg; g.fillRect(0,0,c.width,c.height);
+      g.drawImage(img,0,0,c.width,c.height);
+      ok(c);
+    };
+    img.onerror = fail;
+    img.src = url;
+  });
+}
+const exportFail = () => alert('Não foi possível gerar o arquivo do mapa.');
+document.getElementById('btnPNG').addEventListener('click', () => mapToCanvas().then(c => c.toBlob(b => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(b); a.download = 'mapa-curriculo.png'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+})).catch(exportFail));
+document.getElementById('btnPDF').addEventListener('click', () => mapToCanvas().then(c => {
+  const w = c.width/2, h = c.height/2;
+  const pdf = new jspdf.jsPDF({orientation: w > h ? 'l' : 'p', unit:'pt', format:[w, h]});
+  pdf.addImage(c.toDataURL('image/png'), 'PNG', 0, 0, w, h);
+  pdf.save('mapa-curriculo.pdf');
+}).catch(exportFail));
 </script>
 </body>
 </html>
