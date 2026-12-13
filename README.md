@@ -41,8 +41,5 @@ Se algum pré-requisito for extraído incorretamente:
 
 ## Exemplo
 
-![Mapa Curricular](mapa-curriculo(5).png)
-
-## Licença
-
-Consulte o arquivo LICENSE para detalhes.
+<!-- Para adicionar uma imagem no README, hospede em um serviço externo (imgur, etc) e cole a URL abaixo -->
+<!-- ![Mapa Curricular](URL_DA_IMAGEM_AQUI) -->
