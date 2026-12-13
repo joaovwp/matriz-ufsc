@@ -1,2 +1,21 @@
-# Currículos PDF e arquivos da pasta data
-/data/
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Temporary files
+*.tmp
+*.temp
+
+# Data files (PDFs de exemplo, etc)
+data/
