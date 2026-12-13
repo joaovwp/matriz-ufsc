@@ -43,3 +43,4 @@ Se algum pré-requisito for extraído incorretamente:
 
 <!-- Para adicionar uma imagem no README, hospede em um serviço externo (imgur, etc) e cole a URL abaixo -->
 <!-- ![Mapa Curricular](URL_DA_IMAGEM_AQUI) -->
+<img width="600" height="300" alt="firefox_2hASh27ZHz" src="https://github.com/user-attachments/assets/53b79b4d-be73-489f-9fc3-2e030d9516b5" />
