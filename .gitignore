@@ -19,3 +19,6 @@ Thumbs.db
 
 # Data files (PDFs de exemplo, etc)
 data/
+
+# Screenshots temporários
+firefox_*.png
