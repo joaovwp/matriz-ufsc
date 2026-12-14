@@ -341,6 +341,21 @@ function updateProgressBox(){
     stat(pct+'%','da carga obrigatória') + stat(left.length, `obrigatórias faltando (de ${ob.length})`) +
     stat(ha(left),'h/a obrigatórias restantes') + stat(doing.length, `cursando (${ha(doing)} h/a)`) +
     stat(free.length,'obrigatórias disponíveis agora') + stat(next.length,'liberam se passar nas atuais') +
-    stat(opt.length, `optativas concluídas (${ha(opt)} h/a)`) + `</div>` +
-    (key.length ? `<div class="keys">Priorize, pois destravam mais: ${key.map(([c,n]) => `<b>${esc(c)}</b> ${esc(allCourseMeta[c].name)} (${n})`).join('; ')}</div>` : '');
+    stat(opt.length, `optativas concluídas (${ha(opt)} h/a)`) + `</div>`;
+
+  const prioritySection = document.getElementById('prioritySection');
+  const priorityContent = document.getElementById('priorityContent');
+  if (key.length) {
+    prioritySection.classList.remove('hidden');
+    priorityContent.innerHTML = key.map(([c,n]) => `
+      <div class="priority-item">
+        <span class="priority-code">${esc(c)}</span>
+        <span class="priority-name">${esc(allCourseMeta[c].name)}</span>
+        <span class="priority-count">destrava ${n} disciplina${n > 1 ? 's' : ''}</span>
+      </div>
+    `).join('');
+  } else {
+    prioritySection.classList.add('hidden');
+    priorityContent.innerHTML = '';
+  }
 }
