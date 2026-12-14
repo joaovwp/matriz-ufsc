@@ -32,7 +32,7 @@ function renderCourseList() {
     courseArray.forEach(course => {
       const displayName = getCourseDisplayName(course.file);
       const path = getCoursePath(city, course.file);
-      html += `<button class="course-card" data-path="${esc(path)}" data-name="${esc(displayName)}">
+      html += `<button class="course-card" data-path="${esc(path)}" data-name="${esc(displayName)}" type="button">
         <span class="course-year">${course.year}</span>
         <span class="course-name">${displayName}</span>
       </button>`;
@@ -175,6 +175,7 @@ function showCourseSelection() {
 async function init() {
   renderCourseList();
   setupSidebarSwipe();
+  setupArrowPanelSwipe();
 
   if (selectedCoursePath) {
     const courseInfo = parseSavedCoursePath(selectedCoursePath);
@@ -210,6 +211,10 @@ document.getElementById('btnChangeCourse').addEventListener('click', () => {
 document.getElementById('btnArrowToggle').addEventListener('click', () => {
   const panel = document.getElementById('arrowPanel');
   panel.toggleAttribute('open');
+});
+
+document.getElementById('arrowBackdrop').addEventListener('click', () => {
+  document.getElementById('arrowPanel').removeAttribute('open');
 });
 
 init();
@@ -273,10 +278,21 @@ document.getElementById('btnClearStatus').addEventListener('click', () => {
   refreshAllStyles();
 });
 
-document.getElementById('btnZoomIn').addEventListener('click', () => { viewState.scale = Math.min(4, viewState.scale*1.2); applyTransform(); });
-document.getElementById('btnZoomOut').addEventListener('click', () => { viewState.scale = Math.max(0.05, viewState.scale/1.2); applyTransform(); });
-document.getElementById('btnZoomReset').addEventListener('click', () => { viewState = {scale:1,tx:0,ty:0}; applyTransform(); });
-document.getElementById('btnFitToScreen').addEventListener('click', fitToScreen);
+
+
+// Floating zoom controls (mobile)
+document.getElementById('floatZoomIn')?.addEventListener('click', () => { viewState.scale = Math.min(4, viewState.scale*1.2); applyTransform(); });
+document.getElementById('floatZoomOut')?.addEventListener('click', () => { viewState.scale = Math.max(0.05, viewState.scale/1.2); applyTransform(); });
+document.getElementById('floatZoomReset')?.addEventListener('click', fitToScreen);
+
+// Toolbar toggle (mobile)
+document.getElementById('toolbarToggle')?.addEventListener('click', () => {
+  const toolbar = document.getElementById('toolbar');
+  const toggle = document.getElementById('toolbarToggle');
+  toolbar.classList.toggle('active');
+  const isActive = toolbar.classList.contains('active');
+  toggle.setAttribute('aria-expanded', isActive);
+});
 window.addEventListener('orientationchange', () => setTimeout(fitToScreen, 300));
 
 document.body.append(document.getElementById('sidebarBackdrop'), document.getElementById('infoSidebar'));
