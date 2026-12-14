@@ -12,8 +12,10 @@
   <div class="header-left">
     <h1>Matriz UFSC</h1>
     <p>Mapa de Currículo Interativo</p>
+    <p class="current-course" id="currentCourseName"></p>
   </div>
   <div class="header-right">
+    <button class="btn" id="btnChangeCourse" type="button" style="display:none;">Trocar curso</button>
     <label class="theme-pick">Tema
       <select id="themeSelect">
         <option value="light">Claro</option>
@@ -26,8 +28,31 @@
 </header>
 <main>
 
-  <!-- Upload Section -->
-  <div class="upload-section" id="uploadSection">
+  <!-- Course Selection Section -->
+  <div class="course-selection-section" id="courseSelectionSection">
+    <div class="selection-header">
+      <h2>Selecione seu curso</h2>
+      <p>Escolha um curso da lista ou abra um arquivo manualmente</p>
+    </div>
+    <div class="course-list" id="courseList"></div>
+    <div class="manual-upload">
+      <p class="or-divider">ou</p>
+      <div class="file-input-wrapper">
+        <button class="file-input-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <span>Abrir arquivo manualmente</span>
+        </button>
+        <input type="file" id="fileInput" accept="application/pdf">
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload Section (mantido para compatibilidade com arquivo manual) -->
+  <div class="upload-section hidden" id="uploadSection">
     <div class="upload-icon">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -39,17 +64,6 @@
     </div>
     <h2>Carregar Currículo</h2>
     <p>Envie o PDF "Currículo do Curso" exportado pelo sistema da UFSC (relatório "CURRÍCULO DO CURSO")</p>
-    <div class="file-input-wrapper">
-      <button class="file-input-btn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-          <polyline points="17 8 12 3 7 8"></polyline>
-          <line x1="12" y1="3" x2="12" y2="15"></line>
-        </svg>
-        <span>Selecionar PDF</span>
-      </button>
-      <input type="file" id="fileInput" accept="application/pdf">
-    </div>
   </div>
 
   <!-- Loading Section -->
@@ -66,21 +80,27 @@
     <div class="card-header">
       <h2>Mapa de Disciplinas</h2>
       <div class="toolbar">
-        <button class="btn" id="btnZoomIn" type="button">+</button>
-        <button class="btn" id="btnZoomOut" type="button">-</button>
-        <button class="btn" id="btnZoomReset" type="button">Reset</button>
-        <button class="btn" id="btnFitToScreen" type="button">Ajustar à tela</button>
-        <button class="btn" id="btnChain" type="button" aria-pressed="false">Cadeia inteira</button>
-        <button class="btn" id="btnPDF" type="button">Baixar PDF</button>
-        <button class="btn" id="btnPNG" type="button">Baixar foto</button>
-        <button class="btn btn-danger" id="btnClearStatus" type="button">Limpar progresso</button>
+        <div class="toolbar-group">
+          <button class="btn" id="btnZoomIn" type="button">+</button>
+          <button class="btn" id="btnZoomOut" type="button">-</button>
+          <button class="btn" id="btnZoomReset" type="button">Reset</button>
+          <button class="btn" id="btnFitToScreen" type="button">Ajustar à tela</button>
+          <button class="btn btn-danger" id="btnClearStatus" type="button">Limpar progresso</button>
+        </div>
+        <div class="toolbar-group">
+          <button class="btn" id="btnChain" type="button" aria-pressed="false">Cadeia inteira</button>
+          <button class="btn" id="btnPDF" type="button">Baixar PDF</button>
+          <button class="btn" id="btnPNG" type="button">Baixar foto</button>
+          <button class="btn" id="btnArrowToggle" type="button">Ajustar setas</button>
+        </div>
       </div>
     </div>
-    <details class="arrow-panel"><summary>Ajustar setas</summary>
+    <div class="arrow-panel" id="arrowPanel">
       <div class="tabs" id="arrowTabs"></div>
       <div id="arrowCtrls"></div>
       <label class="check"><input type="checkbox" id="arrowColors"> Cor por disciplina de origem</label>
-      <div class="arrow-actions"><button class="btn" type="button" id="btnSeed">Sortear desvio</button><button class="btn" type="button" id="btnArrowReset">Restaurar padrão</button></div></details>
+      <div class="arrow-actions"><button class="btn" type="button" id="btnSeed">Sortear desvio</button><button class="btn" type="button" id="btnArrowReset">Restaurar padrão</button></div>
+    </div>
     <div class="map-container">
       <div id="svgHolder"></div>
       <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
@@ -138,6 +158,14 @@
     <div class="progress-box" id="progressBox"></div>
   </section>
 
+  <!-- Priority Section -->
+  <section class="card hidden" id="prioritySection">
+    <div class="card-header">
+      <h2>Disciplinas Prioritárias</h2>
+    </div>
+    <div class="priority-content" id="priorityContent"></div>
+  </section>
+
   <!-- Aside Section -->
   <section class="card hidden" id="asideSection">
     <div class="card-header">
@@ -147,12 +175,13 @@
     <div id="asideWrap" style="margin-top: 16px;"></div>
   </section>
 
-  <div id="status"></div>
   <!-- Review Section -->
   <section class="card hidden" id="reviewSection">
     <div class="card-header">
       <h2>Corrigir disciplinas</h2>
     </div>
+    <div id="status"></div>
+    <div id="warnings"></div>
     <details class="review-details">
       <summary>Corrigir informações extraídas (abrir se algum pré-requisito ficou errado)</summary>
       <div class="hint">
@@ -185,12 +214,11 @@
     </details>
   </section>
 
-  <div id="warnings"></div>
-
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="js/config.js"></script>
+<script src="js/courses.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/parser.js"></script>
 <script src="js/graph.js"></script>
