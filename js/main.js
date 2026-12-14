@@ -3,6 +3,7 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs
 
 const fileInput = document.getElementById('fileInput');
 const uploadSection = document.getElementById('uploadSection');
+const courseSelectionSection = document.getElementById('courseSelectionSection');
 const loadingSection = document.getElementById('loadingSection');
 const loadingText = document.getElementById('loadingText');
 const progressBar = document.getElementById('progressBar');
@@ -12,11 +13,64 @@ const warnEl = document.getElementById('warnings');
 applyTheme(currentTheme);
 document.getElementById('themeSelect').addEventListener('change', e => applyTheme(e.target.value));
 
-fileInput.addEventListener('change', async () => {
-  const file = fileInput.files[0];
-  if (!file) return;
+/* Renderiza lista de cursos disponíveis */
+function renderCourseList() {
+  const courseListEl = document.getElementById('courseList');
+  const courses = getAvailableCourses();
+  
+  if (Object.keys(courses).length === 0) {
+    courseListEl.innerHTML = '<p class="no-courses">Nenhum curso disponível no momento.</p>';
+    return;
+  }
 
+  let html = '';
+  for (const [city, courseArray] of Object.entries(courses)) {
+    html += `<div class="city-group">
+      <h3>${formatTitleCase(city)}</h3>
+      <div class="city-courses">`;
+    
+    courseArray.forEach(course => {
+      const displayName = getCourseDisplayName(course.file);
+      const path = getCoursePath(city, course.file);
+      html += `<button class="course-card" data-path="${esc(path)}" data-name="${esc(displayName)}">
+        <span class="course-year">${course.year}</span>
+        <span class="course-name">${displayName}</span>
+      </button>`;
+    });
+    
+    html += `</div></div>`;
+  }
+  
+  courseListEl.innerHTML = html;
+}
+
+/* Carrega curso da pasta cursos/ */
+async function loadCourseFromPath(path) {
+  loadingSection.classList.add('active');
+  loadingText.textContent = 'Carregando currículo...';
+  progressBar.style.width = '10%';
+
+  try {
+    const response = await fetch(path);
+    if (!response.ok) throw new Error('Arquivo não encontrado: ' + path);
+
+    const blob = await response.blob();
+    const filename = path.split('/').pop();
+    const file = new File([blob], filename, { type: 'application/pdf' });
+    const courseName = getCourseDisplayName(filename);
+
+    await processPDF(file, path, courseName);
+  } catch (err) {
+    console.error(err);
+    loadingSection.classList.remove('active');
+    showCourseSelection();
+  }
+}
+
+/* Processa arquivo PDF (usado tanto para upload manual quanto para curso da pasta) */
+async function processPDF(file, coursePath = null, courseName = null) {
   uploadSection.classList.add('hidden');
+  courseSelectionSection.classList.add('hidden');
   loadingSection.classList.add('active');
   loadingText.textContent = 'Lendo PDF...';
   progressBar.style.width = '20%';
@@ -62,22 +116,102 @@ fileInput.addEventListener('change', async () => {
 
     loadingSection.classList.remove('active');
     document.getElementById('mapSection').classList.remove('hidden');
+    document.getElementById('prioritySection').classList.remove('hidden');
     document.getElementById('mapSection').scrollIntoView({behavior:'smooth'});
 
     progressBar.style.width = '100%';
 
-    statusEl.textContent = `Mapa gerado: ${courseList.length} disciplinas em ${Object.keys(phaseMeta).length} grupos.`;
-
     if (warnings.length) {
       warnEl.textContent = 'Avisos (' + warnings.length + '):\n' + warnings.slice(0, CONFIG.pdf.maxWarnings).join('\n');
+    }
+
+    // Exibe nome do curso no header
+    const courseNameEl = document.getElementById('currentCourseName');
+    if (courseName) {
+      courseNameEl.textContent = courseName;
+    } else {
+      courseNameEl.textContent = file.name.replace(/\.pdf?$/i, '');
+    }
+
+    // Salva o caminho do curso se for da pasta cursos/
+    if (coursePath) {
+      persistSelectedCourse(coursePath);
+      document.getElementById('btnChangeCourse').style.display = '';
+    } else {
+      clearSelectedCourse();
+      document.getElementById('btnChangeCourse').style.display = 'none';
     }
   } catch (err) {
     console.error(err);
     loadingSection.classList.remove('active');
-    uploadSection.classList.remove('hidden');
-    statusEl.textContent = 'Erro ao processar o PDF: ' + err.message;
+    showCourseSelection();
   }
+}
+
+/* Mostra tela de seleção de curso */
+function showCourseSelection() {
+  courseSelectionSection.classList.remove('hidden');
+  uploadSection.classList.add('hidden');
+  loadingSection.classList.remove('active');
+  const mapSection = document.getElementById('mapSection');
+  mapSection.classList.add('hidden');
+  mapSection.style.display = '';
+  const reviewSection = document.getElementById('reviewSection');
+  reviewSection.classList.add('hidden');
+  reviewSection.style.display = '';
+  const asideSection = document.getElementById('asideSection');
+  asideSection.classList.add('hidden');
+  asideSection.style.display = '';
+  const prioritySection = document.getElementById('prioritySection');
+  prioritySection.classList.add('hidden');
+  prioritySection.style.display = '';
+  document.getElementById('btnChangeCourse').style.display = 'none';
+  document.getElementById('status').textContent = '';
+  document.getElementById('warnings').textContent = '';
+  document.getElementById('currentCourseName').textContent = '';
+}
+
+/* Inicialização: verifica se há curso salvo */
+async function init() {
+  renderCourseList();
+
+  if (selectedCoursePath) {
+    const courseInfo = parseSavedCoursePath(selectedCoursePath);
+    if (courseInfo && courseExists(courseInfo.city, courseInfo.filename)) {
+      await loadCourseFromPath(selectedCoursePath);
+    } else {
+      clearSelectedCourse();
+      showCourseSelection();
+    }
+  } else {
+    showCourseSelection();
+  }
+}
+
+/* Event listeners */
+fileInput.addEventListener('change', async () => {
+  const file = fileInput.files[0];
+  if (!file) return;
+  await processPDF(file);
 });
+
+document.getElementById('courseList').addEventListener('click', async e => {
+  const card = e.target.closest('.course-card');
+  if (!card) return;
+  const path = card.dataset.path;
+  await loadCourseFromPath(path);
+});
+
+document.getElementById('btnChangeCourse').addEventListener('click', () => {
+  showCourseSelection();
+});
+
+document.getElementById('btnArrowToggle').addEventListener('click', () => {
+  const panel = document.getElementById('arrowPanel');
+  panel.toggleAttribute('open');
+});
+
+init();
 
 document.getElementById('btnAddRow').addEventListener('click', () => {
   const firstKey = Object.keys(phaseMeta)[0] || 'F1';
@@ -93,13 +227,14 @@ document.getElementById('btnClearData')?.addEventListener('click', () => {
   if (!confirm('Limpar todos os dados salvos (progresso, disciplinas, etc)?')) return;
   clearStatus();
   localStorage.removeItem('unipathStatus');
-  statusEl.textContent = 'Dados limpos. Carregue um PDF novamente.';
+  clearSelectedCourse();
   document.getElementById('reviewSection').classList.add('hidden');
   document.getElementById('mapSection').classList.add('hidden');
   document.getElementById('asideSection').classList.add('hidden');
+  document.getElementById('prioritySection').classList.add('hidden');
   selectedCourseCode = null;
   document.getElementById('infoSidebar').classList.remove('active');
-  uploadSection.classList.remove('hidden');
+  showCourseSelection();
 });
 
 document.getElementById('sidebarClose').addEventListener('click', closeSidebar);

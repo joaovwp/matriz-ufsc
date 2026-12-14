@@ -15,9 +15,28 @@ try {
 
 let currentTheme = localStorage.getItem('unipathTheme') || 'light';
 
+let selectedCoursePath = null;
+try {
+  selectedCoursePath = localStorage.getItem('unipathSelectedCourse');
+} catch(e){}
+
 function persistStatus(){
   try {
     localStorage.setItem('unipathStatus', JSON.stringify(courseStatus));
+  } catch(e){}
+}
+
+function persistSelectedCourse(path){
+  try {
+    selectedCoursePath = path;
+    localStorage.setItem('unipathSelectedCourse', path);
+  } catch(e){}
+}
+
+function clearSelectedCourse(){
+  try {
+    selectedCoursePath = null;
+    localStorage.removeItem('unipathSelectedCourse');
   } catch(e){}
 }
 
