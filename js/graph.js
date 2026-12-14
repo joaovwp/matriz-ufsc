@@ -334,7 +334,7 @@ function updateProgressBox(){
   const next = left.filter(c => !courseStatus[c] && !unlocked(c) && (allCourseMeta[c].prereqs||[]).every(p => !allCourseMeta[p] || done(p) || courseStatus[p]==='cursando'));
   const opt = all.filter(c => allCourseMeta[c].tipo === 'Op' && done(c));
   const pct = ha(ob) ? Math.round(100*(ha(ob)-ha(left))/ha(ob)) : 0;
-  const key = left.map(c => [c, left.filter(d => (allCourseMeta[d].prereqs||[]).includes(c)).length]).filter(x => x[1]).sort((a,b) => b[1]-a[1]).slice(0,3);
+  const key = free.map(c => [c, left.filter(d => (allCourseMeta[d].prereqs||[]).includes(c)).length]).filter(x => x[1]).sort((a,b) => b[1]-a[1]).slice(0,3);
   const stat = (n,l) => `<div class="stat"><b>${n}</b>${l}</div>`;
   document.getElementById('progressBox').innerHTML =
     `<div class="pbar"><i style="width:${pct}%"></i></div><div class="stats">` +
