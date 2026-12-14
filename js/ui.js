@@ -179,8 +179,16 @@ function regenerateMap(){
 
   Object.keys(PREFIX_COLORS).forEach(k=>delete PREFIX_COLORS[k]);
 
-  const mainCourses = courses.filter(c => phaseMeta[c.phaseKey] && phaseMeta[c.phaseKey].order < 9000);
-  const asideCourses = courses.filter(c => !(phaseMeta[c.phaseKey] && phaseMeta[c.phaseKey].order < 9000));
+  const mainCourses = courses.filter(c => {
+    const isAsidePhase = phaseMeta[c.phaseKey] && phaseMeta[c.phaseKey].order >= 9000;
+    const isOptative = c.tipo === 'Op';
+    return !isAsidePhase && !isOptative;
+  });
+  const asideCourses = courses.filter(c => {
+    const isAsidePhase = phaseMeta[c.phaseKey] && phaseMeta[c.phaseKey].order >= 9000;
+    const isOptative = c.tipo === 'Op';
+    return isAsidePhase || isOptative;
+  });
 
   allCourseMeta = {};
   courses.forEach(c => {
@@ -208,8 +216,9 @@ function regenerateMap(){
   renderAside(asideCourses);
 
   document.getElementById('mapSection').classList.remove('hidden');
-  document.getElementById('asideSection').classList.remove('hidden');
-  document.getElementById('asideSection').style.display = asideCourses.length ? 'block' : 'none';
+  const asideSection = document.getElementById('asideSection');
+  asideSection.classList.remove('hidden');
+  asideSection.style.display = asideCourses.length ? 'block' : 'none';
   setupPanZoom();
   attachNodeInteractions();
   if (selectedCourseCode) highlightEdgesForNode(selectedCourseCode); else clearEdgeHighlights();
