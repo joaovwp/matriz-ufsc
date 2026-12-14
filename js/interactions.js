@@ -138,6 +138,10 @@ function setupPanZoom(){
   if (!svg || !holder) return;
   sizeSvg(svg);
   fitToScreen();
+
+  if (holder.dataset.panBound) return;
+  holder.dataset.panBound = '1';
+
   let dragging = false, lastX=0, lastY=0;
   let initialPinchDistance = null;
   let initialScale = 1;
@@ -152,7 +156,12 @@ function setupPanZoom(){
     });
   }
 
-  svg.addEventListener('wheel', (e) => {
+  holder.addEventListener('click', (e) => {
+    if (moved){ moved = false; return; }
+    if (e.target === holder) deselectCourse();
+  });
+
+  holder.addEventListener('wheel', (e) => {
     e.preventDefault();
     const rect = holder.getBoundingClientRect();
     const point = {
@@ -169,7 +178,7 @@ function setupPanZoom(){
     applyTransform();
   }, {passive:false});
 
-  svg.addEventListener('mousedown', (e) => { dragging = true; moved=false; lastX=e.clientX; lastY=e.clientY; });
+  holder.addEventListener('mousedown', (e) => { dragging = true; moved=false; lastX=e.clientX; lastY=e.clientY; });
   window.addEventListener('mousemove', (e) => {
     if (!dragging) return;
     if (Math.abs(e.clientX-lastX) > 2 || Math.abs(e.clientY-lastY) > 2) moved = true;
@@ -180,7 +189,7 @@ function setupPanZoom(){
   });
   window.addEventListener('mouseup', () => dragging=false);
 
-  svg.addEventListener('touchstart', (e) => {
+  holder.addEventListener('touchstart', (e) => {
     if (e.touches.length === 1) {
       dragging = true;
       moved = false;
@@ -199,7 +208,7 @@ function setupPanZoom(){
     }
   }, {passive:true});
 
-  svg.addEventListener('touchmove', (e) => {
+  holder.addEventListener('touchmove', (e) => {
     e.preventDefault();
     if (e.touches.length === 1 && dragging) {
       const dx = e.touches[0].clientX - lastX;
@@ -233,7 +242,7 @@ function setupPanZoom(){
     }
   }, {passive:false});
 
-  svg.addEventListener('touchend', (e) => {
+  holder.addEventListener('touchend', (e) => {
     if (e.touches.length === 0) {
       dragging = false;
       initialPinchDistance = null;
