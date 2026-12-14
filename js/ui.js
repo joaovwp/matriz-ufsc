@@ -141,12 +141,46 @@ function selectCourse(code){
   refreshAllStyles();
   document.getElementById('infoSidebar').classList.add('active');
   document.getElementById('sidebarBackdrop').classList.add('active');
+  document.body.classList.add('sidebar-open');
   highlightEdgesForNode(code, true);
 }
 
 function closeSidebar(){
   document.getElementById('infoSidebar').classList.remove('active');
   document.getElementById('sidebarBackdrop').classList.remove('active');
+  document.body.classList.remove('sidebar-open');
+}
+
+function setupSidebarSwipe(){
+  const header = document.querySelector('.sidebar-header');
+  const sidebar = document.getElementById('infoSidebar');
+  if (!header || !sidebar || header.dataset.swipeBound) return;
+  header.dataset.swipeBound = '1';
+
+  let startY = 0, currentY = 0;
+  const threshold = 60;
+
+  header.addEventListener('touchstart', (e) => {
+    startY = e.touches[0].clientY;
+    currentY = startY;
+  }, {passive:false});
+
+  header.addEventListener('touchmove', (e) => {
+    currentY = e.touches[0].clientY;
+    const dy = currentY - startY;
+    if (dy > 5) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, {passive:false});
+
+  header.addEventListener('touchend', () => {
+    if (currentY - startY > threshold) {
+      closeSidebar();
+    }
+    startY = 0;
+    currentY = 0;
+  });
 }
 
 function deselectCourse(){

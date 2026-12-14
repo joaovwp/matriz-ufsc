@@ -174,6 +174,7 @@ function showCourseSelection() {
 /* Inicialização: verifica se há curso salvo */
 async function init() {
   renderCourseList();
+  setupSidebarSwipe();
 
   if (selectedCoursePath) {
     const courseInfo = parseSavedCoursePath(selectedCoursePath);

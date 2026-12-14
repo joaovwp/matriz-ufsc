@@ -161,6 +161,16 @@ function setupPanZoom(){
     if (e.target === holder) deselectCourse();
   });
 
+  holder.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 1) {
+      const now = Date.now();
+      const touch = e.touches[0];
+      if (lastTapTime && now - lastTapTime < 300) {
+        e.preventDefault();
+      }
+    }
+  }, {passive:false});
+
   holder.addEventListener('wheel', (e) => {
     e.preventDefault();
     const rect = holder.getBoundingClientRect();
