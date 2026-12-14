@@ -10,7 +10,7 @@ const statusEl = document.getElementById('status');
 const warnEl = document.getElementById('warnings');
 
 applyTheme(currentTheme);
-document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+document.getElementById('themeSelect').addEventListener('change', e => applyTheme(e.target.value));
 
 fileInput.addEventListener('change', async () => {
   const file = fileInput.files[0];
@@ -124,6 +124,7 @@ document.querySelectorAll('.status-btn').forEach(btn => {
 
 document.getElementById('btnChain').addEventListener('click', e => {
   chainMode = !chainMode;
+  chainFocus = null;
   e.currentTarget.classList.toggle('on', chainMode);
   e.currentTarget.setAttribute('aria-pressed', chainMode);
   if (selectedCourseCode) highlightEdgesForNode(selectedCourseCode); else clearEdgeHighlights();

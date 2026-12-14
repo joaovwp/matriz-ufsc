@@ -63,7 +63,48 @@ function chainOf(code, next){
   return seen;
 }
 
+let chainFocus = null; // disciplina inicial isolada pelos botões abaixo do mapa
+
+function resetChains(){
+  document.querySelectorAll('#svgHolder path.edge').forEach(e => e.style.removeProperty('stroke'));
+  document.getElementById('chainKey').innerHTML = '';
+}
+
+/* Botões das cadeias: só altera o mapa quando uma delas é escolhida */
+function showChainButtons(){
+  const edges = [...document.querySelectorAll('#svgHolder path.edge')];
+  const kids = {}, hasParent = new Set();
+  edges.forEach(e => { (kids[e.dataset.src] = kids[e.dataset.src] || []).push(e.dataset.tgt); hasParent.add(e.dataset.tgt); });
+  const chains = Object.keys(kids).filter(c => !hasParent.has(c))
+    .map(root => ({root, set: chainOf(root, c => kids[c] || []).add(root)}))
+    .filter(ch => ch.set.size >= 3)
+    .sort((a,b) => b.set.size - a.set.size || a.root.localeCompare(b.root));
+  const focus = chains.find(ch => ch.root === chainFocus);
+  if (focus){
+    edges.forEach(edge => {
+      if (!focus.set.has(edge.dataset.src)) edge.classList.add('edge-dimmed');
+      else {
+        edge.parentNode.insertBefore(edge, edge.parentNode.querySelector('.node'));
+        // cadeia escolhida: uma cor só do começo ao fim
+        if (arrowCfg.colors) edge.style.stroke = originColor(focus.root);
+      }
+    });
+    document.querySelectorAll('#svgHolder .node').forEach(n => n.classList.toggle('off-chain', !focus.set.has(n.dataset.code)));
+  }
+  // a bolinha repete a cor das setas que saem da disciplina inicial
+  document.getElementById('chainKey').innerHTML = chains.map(ch =>
+    `<button type="button" class="chip${ch===focus?' on':''}" data-root="${esc(ch.root)}" style="--chip:${originColor(ch.root)}">${arrowCfg.colors?'<i></i>':''}${esc(allCourseMeta[ch.root]?.name || ch.root)} (${ch.set.size})</button>`).join('');
+}
+
+document.getElementById('chainKey').addEventListener('click', e => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  chainFocus = chainFocus === chip.dataset.root ? null : chip.dataset.root;
+  clearEdgeHighlights();
+});
+
 function highlightEdgesForNode(code){
+  resetChains();
   const full = chainMode;
   const before = !full ? new Set() : chainOf(code, c => (allCourseMeta[c]?.prereqs || []).filter(p => allCourseMeta[p]));
   const after = !full ? new Set() : chainOf(code, c => Object.keys(allCourseMeta).filter(k => (allCourseMeta[k].prereqs || []).includes(c)));
@@ -72,7 +113,9 @@ function highlightEdgesForNode(code){
     const isBefore = full ? before.has(src) && (tgt === code || before.has(tgt)) : tgt === code;
     const isAfter = full ? after.has(tgt) && (src === code || after.has(src)) : src === code;
     edge.classList.remove('edge-highlight','edge-dimmed','edge-source','edge-target');
-    edge.classList.add(isBefore ? 'edge-target' : isAfter ? 'edge-source' : 'edge-dimmed');
+    // cadeia com "Cor por disciplina de origem": mantém a cor de cada seta
+    if (!isBefore && !isAfter) edge.classList.add('edge-dimmed');
+    else if (!(full && arrowCfg.colors)) edge.classList.add(isBefore ? 'edge-target' : 'edge-source');
     if (isBefore || isAfter) edge.parentNode.insertBefore(edge, edge.parentNode.querySelector('.node'));
   });
   document.querySelectorAll('#svgHolder .node').forEach(n => {
@@ -82,8 +125,10 @@ function highlightEdgesForNode(code){
 }
 
 function clearEdgeHighlights(){
+  resetChains();
   document.querySelectorAll('#svgHolder path.edge').forEach(e => e.classList.remove('edge-highlight','edge-dimmed','edge-source','edge-target'));
   document.querySelectorAll('#svgHolder .off-chain').forEach(n => n.classList.remove('off-chain'));
+  if (chainMode && !selectedCourseCode) showChainButtons();
 }
 
 function setupPanZoom(){
@@ -309,6 +354,6 @@ function redraw(){
     svg.innerHTML = next.innerHTML;
     svg.setAttribute('viewBox', next.getAttribute('viewBox'));
     sizeSvg(svg);
-    if (selectedCourseCode) highlightEdgesForNode(selectedCourseCode, true);
+    if (selectedCourseCode) highlightEdgesForNode(selectedCourseCode); else clearEdgeHighlights();
   });
 }

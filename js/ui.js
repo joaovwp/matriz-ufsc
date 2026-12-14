@@ -169,7 +169,7 @@ function refreshAllStyles(){
     const cardEl = document.getElementById('aside-'+code);
     if (cardEl) cardEl.className = `aside-card ${cls}${elective}${selected}`;
   });
-  if (selectedCourseCode) highlightEdgesForNode(selectedCourseCode);
+  if (selectedCourseCode) highlightEdgesForNode(selectedCourseCode); else clearEdgeHighlights();
   updateProgressBox();
 }
 
@@ -212,4 +212,5 @@ function regenerateMap(){
   document.getElementById('asideSection').style.display = asideCourses.length ? 'block' : 'none';
   setupPanZoom();
   attachNodeInteractions();
+  if (selectedCourseCode) highlightEdgesForNode(selectedCourseCode); else clearEdgeHighlights();
 }

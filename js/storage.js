@@ -32,25 +32,13 @@ function saveArrows(){
   } catch(e){}
 }
 
+const THEMES = ['light','sepia','grafite','lousa'];
+
 function applyTheme(theme){
+  if (theme === 'dark') theme = 'grafite'; // preferência salva na versão antiga
+  if (!THEMES.includes(theme)) theme = 'light';
   document.documentElement.setAttribute('data-theme', theme);
-  const lightIcon = document.getElementById('themeIconLight');
-  const darkIcon = document.getElementById('themeIconDark');
-  const text = document.getElementById('themeText');
-
-  if (theme === 'dark') {
-    lightIcon.style.display = 'block';
-    darkIcon.style.display = 'none';
-    text.textContent = 'Claro';
-  } else {
-    lightIcon.style.display = 'none';
-    darkIcon.style.display = 'block';
-    text.textContent = 'Escuro';
-  }
+  document.getElementById('themeSelect').value = theme;
   currentTheme = theme;
-  localStorage.setItem('unipathTheme', theme);
-}
-
-function toggleTheme(){
-  applyTheme(currentTheme === 'light' ? 'dark' : 'light');
+  try { localStorage.setItem('unipathTheme', theme); } catch(e){}
 }

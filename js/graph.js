@@ -207,6 +207,39 @@ function buildEdgePath(chain, pos, id, outOff, inOff){
   return roundPath(points, arrowCfg.radius);
 }
 
+/* Uma cor por cadeia: cada disciplina herda a cor da disciplina inicial */
+const CHAIN_COLORS = ['#e11d48','#2563eb','#16a34a','#f97316','#9333ea','#06b6d4','#eab308','#ec4899','#8b5a2b','#84cc16','#64748b','#14b8a6'];
+let chainColor = {};
+
+function originColor(code){
+  return chainColor[code] || CHAIN_COLORS[0];
+}
+
+function assignChainColors(edges){
+  const parents = {}, kids = {};
+  edges.forEach(e => {
+    (parents[e.tgt] = parents[e.tgt] || []).push(e.src);
+    (kids[e.src] = kids[e.src] || []).push(e.tgt);
+  });
+  const size = root => {
+    const seen = new Set(), stack = [root];
+    while (stack.length) (kids[stack.pop()] || []).forEach(c => { if (!seen.has(c)){ seen.add(c); stack.push(c); } });
+    return seen.size;
+  };
+  const roots = Object.keys(kids).filter(c => !parents[c]).sort((a,b) => size(b)-size(a) || a.localeCompare(b));
+  // com mais de um pré-requisito, segue o caminho mais longo (empate: a cadeia maior)
+  const memo = {};
+  const trace = code => memo[code] || (memo[code] = !parents[code]
+    ? {root:code, depth:0}
+    : parents[code].map(p => ({root:trace(p).root, depth:trace(p).depth+1}))
+        .sort((a,b) => b.depth-a.depth || roots.indexOf(a.root)-roots.indexOf(b.root))[0]);
+  chainColor = {};
+  [...Object.keys(kids), ...Object.keys(parents)].forEach(code => {
+    const i = roots.indexOf(trace(code).root);
+    chainColor[code] = CHAIN_COLORS[i] || `hsl(${(i*137.5)%360},70%,50%)`;
+  });
+}
+
 function renderSVG(layout){
   const {pos, colOrder, origEdges, hopsByOrig} = layout;
 
@@ -234,12 +267,12 @@ function renderSVG(layout){
     });
   });
 
+  assignChainColors(origEdges);
   origEdges.forEach(e => {
     const chain = hopsByOrig[e.id];
     if (!chain) return;
     const d = buildEdgePath(chain, pos, e.id, offs["src"+e.id], offs["tgt"+e.id]);
-    const hue = [...e.src].reduce((n,ch) => n*31 + ch.charCodeAt(0), 7) % 360;
-    parts.push(`<path d="${d}" class="edge" style="--ec:hsl(${hue},75%,62%)" data-src="${esc(e.src)}" data-tgt="${esc(e.tgt)}" marker-end="url(#arrow)"/>`);
+    parts.push(`<path d="${d}" class="edge" style="--ec:${originColor(e.src)}" data-src="${esc(e.src)}" data-tgt="${esc(e.tgt)}" marker-end="url(#arrow)"/>`);
   });
 
   Object.entries(pos).forEach(([code, n]) => {
