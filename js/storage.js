@@ -13,7 +13,7 @@ try {
   Object.assign(arrowCfg, saved);
 } catch(e){}
 
-let currentTheme = localStorage.getItem('unipathTheme') || 'light';
+let currentTheme = localStorage.getItem('unipathTheme') || 'auto';
 
 let selectedCoursePath = null;
 try {
@@ -51,13 +51,30 @@ function saveArrows(){
   } catch(e){}
 }
 
-const THEMES = ['light','sepia','grafite','lousa'];
+const THEMES = ['light','sepia','grafite','dark','auto'];
 
 function applyTheme(theme){
-  if (theme === 'dark') theme = 'grafite'; // preferência salva na versão antiga
-  if (!THEMES.includes(theme)) theme = 'light';
-  document.documentElement.setAttribute('data-theme', theme);
-  document.getElementById('themeSelect').value = theme;
-  currentTheme = theme;
+  // Migrar tema antigo
+  if (theme === 'lousa') theme = 'grafite';
+
+  // Se for auto, detectar preferência do sistema
+  let actualTheme = theme;
+  if (theme === 'auto') {
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    actualTheme = prefersDark ? 'dark' : 'light';
+  }
+
+  // Validar tema
+  if (!THEMES.includes(theme)) theme = 'auto';
+  if (!THEMES.includes(actualTheme)) actualTheme = 'light';
+
+  // Aplicar ao documento
+  document.documentElement.setAttribute('data-theme', actualTheme);
+
+  // Atualizar select
+  const select = document.getElementById('themeSelect');
+  if (select) select.value = theme;
+
+  currentTheme = actualTheme;
   try { localStorage.setItem('unipathTheme', theme); } catch(e){}
 }
