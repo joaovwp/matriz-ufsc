@@ -29,7 +29,11 @@ function attachNodeInteractions(){
       const g = e.target.closest('.node');
       if (g) {
         e.stopPropagation();
-        selectCourse(g.dataset.code);
+        const code = g.dataset.code;
+        const sidebar = document.getElementById('infoSidebar');
+        if (selectedCourseCode === code && sidebar.classList.contains('mini')) expandSidebar();
+        else if (selectedCourseCode === code && sidebar.classList.contains('expanded')) collapseSidebar();
+        else selectCourse(code);
       } else {
         deselectCourse();
       }

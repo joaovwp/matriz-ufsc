@@ -139,47 +139,82 @@ function selectCourse(code){
   });
 
   refreshAllStyles();
-  document.getElementById('infoSidebar').classList.add('active');
-  document.getElementById('sidebarBackdrop').classList.add('active');
-  document.body.classList.add('sidebar-open');
+  const sidebar = document.getElementById('infoSidebar');
+  const mobile = window.matchMedia('(max-width: 768px)').matches;
+  sidebar.classList.add('active');
+  sidebar.classList.toggle('mini', mobile);
+  sidebar.classList.remove('expanded');
+  document.getElementById('sidebarBackdrop').classList.toggle('active', !mobile);
+  document.body.classList.toggle('sidebar-open', !mobile);
   highlightEdgesForNode(code, true);
 }
 
+function expandSidebar(){
+  const sidebar = document.getElementById('infoSidebar');
+  if (!sidebar.classList.contains('mini')) return;
+  sidebar.classList.remove('mini');
+  sidebar.classList.add('expanded');
+  document.getElementById('sidebarBackdrop').classList.add('active');
+  document.body.classList.add('sidebar-open');
+}
+
+function collapseSidebar(){
+  const sidebar = document.getElementById('infoSidebar');
+  if (!sidebar.classList.contains('expanded')) return;
+  sidebar.classList.add('mini');
+  sidebar.classList.remove('expanded');
+  document.getElementById('sidebarBackdrop').classList.remove('active');
+  document.body.classList.remove('sidebar-open');
+}
+
 function closeSidebar(){
-  document.getElementById('infoSidebar').classList.remove('active');
+  const sidebar = document.getElementById('infoSidebar');
+  sidebar.classList.remove('active', 'mini', 'expanded');
   document.getElementById('sidebarBackdrop').classList.remove('active');
   document.body.classList.remove('sidebar-open');
 }
 
 function setupSidebarSwipe(){
-  const header = document.querySelector('.sidebar-header');
   const sidebar = document.getElementById('infoSidebar');
-  if (!header || !sidebar || header.dataset.swipeBound) return;
-  header.dataset.swipeBound = '1';
+  if (!sidebar || sidebar.dataset.swipeBound) return;
+  sidebar.dataset.swipeBound = '1';
 
   let startY = 0, currentY = 0;
   const threshold = 60;
 
-  header.addEventListener('touchstart', (e) => {
+  sidebar.addEventListener('touchstart', (e) => {
     startY = e.touches[0].clientY;
     currentY = startY;
-  }, {passive:false});
+    e.stopPropagation();
+  }, {passive:true});
 
-  header.addEventListener('touchmove', (e) => {
+  sidebar.addEventListener('touchmove', (e) => {
     currentY = e.touches[0].clientY;
     const dy = currentY - startY;
-    if (dy > 5) {
+    if (Math.abs(dy) > 5) {
       e.preventDefault();
       e.stopPropagation();
     }
   }, {passive:false});
 
-  header.addEventListener('touchend', () => {
-    if (currentY - startY > threshold) {
+  sidebar.addEventListener('touchend', () => {
+    const dy = currentY - startY;
+    if (sidebar.classList.contains('mini') && dy < -threshold) {
+      expandSidebar();
+    } else if (sidebar.classList.contains('expanded') && dy > threshold) {
+      if (dy > threshold * 2) closeSidebar();
+      else collapseSidebar();
+    } else if (sidebar.classList.contains('mini') && dy > threshold) {
       closeSidebar();
     }
     startY = 0;
     currentY = 0;
+  });
+
+  sidebar.addEventListener('click', (e) => {
+    if (!sidebar.classList.contains('mini')) return;
+    if (e.target.closest('button, a, input, label')) return;
+    expandSidebar();
   });
 }
 

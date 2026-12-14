@@ -244,6 +244,11 @@ document.getElementById('btnClearData')?.addEventListener('click', () => {
 });
 
 document.getElementById('sidebarClose').addEventListener('click', closeSidebar);
+document.getElementById('sidebarExpand').addEventListener('click', () => {
+  const sidebar = document.getElementById('infoSidebar');
+  if (sidebar.classList.contains('mini')) expandSidebar();
+  else if (sidebar.classList.contains('expanded')) collapseSidebar();
+});
 document.getElementById('sidebarBackdrop').addEventListener('click', closeSidebar);
 
 document.querySelectorAll('.status-btn').forEach(btn => {
