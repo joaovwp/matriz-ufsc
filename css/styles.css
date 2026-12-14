@@ -1540,25 +1540,27 @@ path.edge.edge-target {
 .arrow-panel { margin-bottom:12px; display:none; }
 .arrow-panel[open] { display:block; }
 
-.arrow-backdrop {
-  display: block;
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0,0,0,0.5);
-  z-index: 899;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.3s ease, visibility 0.3s ease;
-  pointer-events: none;
-}
+@media (max-width: 768px) {
+  .arrow-backdrop {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 899;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+    pointer-events: none;
+  }
 
-.arrow-panel[open] ~ .arrow-backdrop {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
+  .arrow-panel[open] ~ .arrow-backdrop {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
 }
 .tabs, .arrow-actions { display:flex; gap:8px; margin:10px 0; }
 .tabs .btn, .arrow-actions .btn { flex:1; }
