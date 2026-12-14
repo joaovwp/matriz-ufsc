@@ -159,6 +159,8 @@ function setupPanZoom(){
   let initialScale = 1;
   let initialPinchCenter = null;
   let rafId = null;
+  let lastTapTime = 0;
+  let lastTapPoint = null;
 
   function scheduleTransform(){
     if (rafId) return;
@@ -172,16 +174,6 @@ function setupPanZoom(){
     if (moved){ moved = false; return; }
     if (e.target === holder) deselectCourse();
   });
-
-  holder.addEventListener('touchstart', (e) => {
-    if (e.touches.length === 1) {
-      const now = Date.now();
-      const touch = e.touches[0];
-      if (lastTapTime && now - lastTapTime < 300) {
-        e.preventDefault();
-      }
-    }
-  }, {passive:false});
 
   holder.addEventListener('wheel', (e) => {
     e.preventDefault();
@@ -266,6 +258,32 @@ function setupPanZoom(){
 
   holder.addEventListener('touchend', (e) => {
     if (e.touches.length === 0) {
+      const now = Date.now();
+      const touch = e.changedTouches[0];
+      const dx = Math.abs(touch.clientX - lastX);
+      const dy = Math.abs(touch.clientY - lastY);
+
+      if (!moved && dx < 10 && dy < 10 && lastTapTime && now - lastTapTime < 300) {
+        const rect = holder.getBoundingClientRect();
+        const point = {
+          x: touch.clientX - rect.left,
+          y: touch.clientY - rect.top
+        };
+        const scaleRatio = viewState.scale;
+        const delta = viewState.scale >= 2 ? 0.5 : 1.5;
+        const newScale = Math.min(4, Math.max(0.05, viewState.scale * delta));
+        const actualDelta = newScale / scaleRatio;
+        viewState.tx = point.x - (point.x - viewState.tx) * actualDelta;
+        viewState.ty = point.y - (point.y - viewState.ty) * actualDelta;
+        viewState.scale = newScale;
+        applyTransform();
+        lastTapTime = 0;
+        lastTapPoint = null;
+      } else {
+        lastTapTime = now;
+        lastTapPoint = {x: touch.clientX, y: touch.clientY};
+      }
+
       dragging = false;
       initialPinchDistance = null;
       initialPinchCenter = null;
