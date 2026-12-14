@@ -15,13 +15,14 @@
     <p class="current-course" id="currentCourseName"></p>
   </div>
   <div class="header-right">
-    <button class="btn" id="btnChangeCourse" type="button" style="display:none;">Trocar curso</button>
-    <label class="theme-pick">Tema
+    <button class="btn" id="btnChangeCourse" type="button" style="display:none;" aria-label="Trocar para outro curso">Trocar curso</button>
+    <label class="theme-pick" for="themeSelect">Tema
       <select id="themeSelect">
+        <option value="auto">Automático</option>
         <option value="light">Claro</option>
+        <option value="dark">Escuro</option>
         <option value="sepia">Sépia</option>
         <option value="grafite">Grafite</option>
-        <option value="lousa">Lousa</option>
       </select>
     </label>
   </div>
@@ -38,7 +39,7 @@
     <div class="manual-upload">
       <p class="or-divider">ou</p>
       <div class="file-input-wrapper">
-        <button class="file-input-btn">
+        <button class="file-input-btn" type="button" aria-label="Selecionar arquivo PDF do currículo">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
             <polyline points="17 8 12 3 7 8"></polyline>
@@ -79,19 +80,22 @@
   <section class="card hidden" id="mapSection">
     <div class="card-header">
       <h2>Mapa de Disciplinas</h2>
-      <div class="toolbar">
+      <button class="toolbar-toggle" id="toolbarToggle" type="button" aria-label="Abrir menu de ferramentas" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+      <div class="toolbar" id="toolbar">
         <div class="toolbar-group">
-          <button class="btn" id="btnZoomIn" type="button">+</button>
-          <button class="btn" id="btnZoomOut" type="button">-</button>
-          <button class="btn" id="btnZoomReset" type="button">Reset</button>
-          <button class="btn" id="btnFitToScreen" type="button">Ajustar à tela</button>
-          <button class="btn btn-danger" id="btnClearStatus" type="button">Limpar progresso</button>
+          <button class="btn btn-danger" id="btnClearStatus" type="button" aria-label="Limpar todo o progresso">Limpar progresso</button>
         </div>
         <div class="toolbar-group">
-          <button class="btn" id="btnChain" type="button" aria-pressed="false">Cadeia inteira</button>
-          <button class="btn" id="btnPDF" type="button">Baixar PDF</button>
-          <button class="btn" id="btnPNG" type="button">Baixar foto</button>
-          <button class="btn" id="btnArrowToggle" type="button">Ajustar setas</button>
+          <button class="btn" id="btnChain" type="button" aria-pressed="false" aria-label="Mostrar cadeia de pré-requisitos completa">Cadeia inteira</button>
+          <button class="btn" id="btnPDF" type="button" aria-label="Baixar mapa como PDF">Baixar PDF</button>
+          <button class="btn" id="btnPNG" type="button" aria-label="Baixar mapa como imagem">Baixar foto</button>
+          <button class="btn" id="btnArrowToggle" type="button" aria-label="Ajustar aparência do mapa">Ajustar mapa</button>
         </div>
       </div>
     </div>
@@ -99,10 +103,22 @@
       <div class="tabs" id="arrowTabs"></div>
       <div id="arrowCtrls"></div>
       <label class="check"><input type="checkbox" id="arrowColors"> Cor por disciplina de origem</label>
-      <div class="arrow-actions"><button class="btn" type="button" id="btnSeed">Sortear desvio</button><button class="btn" type="button" id="btnArrowReset">Restaurar padrão</button></div>
+      <div class="arrow-actions"><button class="btn" type="button" id="btnSeed" aria-label="Sortear novo desvio aleatório para as setas">Sortear desvio</button><button class="btn" type="button" id="btnArrowReset" aria-label="Restaurar configuração padrão das setas">Restaurar padrão</button></div>
     </div>
+    <div class="arrow-backdrop" id="arrowBackdrop"></div>
     <div class="map-container">
       <div id="svgHolder"></div>
+      <div class="floating-zoom" id="floatingZoom">
+        <button class="zoom-btn" id="floatZoomIn" type="button" aria-label="Aumentar zoom">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </button>
+        <button class="zoom-btn" id="floatZoomOut" type="button" aria-label="Diminuir zoom">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </button>
+        <button class="zoom-btn" id="floatZoomReset" type="button" aria-label="Ajustar mapa à tela">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+        </button>
+      </div>
       <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
       <div class="info-sidebar" id="infoSidebar">
         <div class="sidebar-header">
@@ -110,7 +126,7 @@
             <span class="code-badge" id="panelCode">-</span>
             <h3 id="panelName" style="margin-top: 8px;">-</h3>
           </div>
-          <button class="sidebar-close" id="sidebarClose" type="button">
+          <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Fechar painel de detalhes">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="18" y1="6" x2="6" y2="18"></line>
               <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -189,7 +205,7 @@
         em disciplinas com várias alternativas "ou"/"eh" encadeadas pode haver erro. Corrija os códigos (separados por vírgula) e clique em "Atualizar mapa".
       </div>
       <div class="toolbar" style="margin: 12px 0;">
-        <button class="btn" id="btnAddRow" type="button">+ Adicionar disciplina</button>
+        <button class="btn" id="btnAddRow" type="button" aria-label="Adicionar nova disciplina à tabela">+ Adicionar disciplina</button>
         <span id="countInfo" class="hint"></span>
       </div>
       <div class="table-wrapper">
@@ -209,7 +225,7 @@
         </table>
       </div>
       <div class="toolbar" style="margin-top: 14px;">
-        <button class="btn btn-primary" id="btnGenerate">Atualizar mapa</button>
+        <button class="btn btn-primary" id="btnGenerate" aria-label="Regenerar o mapa com as alterações feitas na tabela">Atualizar mapa</button>
       </div>
     </details>
   </section>
