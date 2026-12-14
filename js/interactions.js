@@ -406,3 +406,34 @@ function redraw(){
     if (selectedCourseCode) highlightEdgesForNode(selectedCourseCode); else clearEdgeHighlights();
   });
 }
+
+function setupArrowPanelSwipe(){
+  const arrowPanel = document.getElementById('arrowPanel');
+  if (!arrowPanel || arrowPanel.dataset.swipeBound) return;
+  arrowPanel.dataset.swipeBound = '1';
+
+  let startY = 0, currentY = 0;
+  const threshold = 60;
+
+  arrowPanel.addEventListener('touchstart', (e) => {
+    startY = e.touches[0].clientY;
+    currentY = startY;
+  }, {passive:false});
+
+  arrowPanel.addEventListener('touchmove', (e) => {
+    currentY = e.touches[0].clientY;
+    const dy = currentY - startY;
+    if (dy > 5) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, {passive:false});
+
+  arrowPanel.addEventListener('touchend', () => {
+    if (currentY - startY > threshold) {
+      arrowPanel.removeAttribute('open');
+    }
+    startY = 0;
+    currentY = 0;
+  });
+}
