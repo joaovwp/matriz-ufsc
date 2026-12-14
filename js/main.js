@@ -263,11 +263,10 @@ document.querySelectorAll('.status-btn').forEach(btn => {
   });
 });
 
-document.getElementById('btnChain').addEventListener('click', e => {
-  chainMode = !chainMode;
+document.getElementById('btnChain').addEventListener('change', e => {
+  chainMode = e.target.checked;
   chainFocus = null;
-  e.currentTarget.classList.toggle('on', chainMode);
-  e.currentTarget.setAttribute('aria-pressed', chainMode);
+  saveChainMode();
   if (selectedCourseCode) highlightEdgesForNode(selectedCourseCode); else clearEdgeHighlights();
 });
 
@@ -333,3 +332,4 @@ document.getElementById('btnPDF').addEventListener('click', () => mapToCanvas().
 }).catch(exportFail));
 
 buildArrowPanel();
+document.getElementById('btnChain').checked = chainMode;

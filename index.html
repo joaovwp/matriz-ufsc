@@ -90,19 +90,17 @@
       <div class="toolbar" id="toolbar">
         <div class="toolbar-group">
           <button class="btn btn-danger" id="btnClearStatus" type="button" aria-label="Limpar todo o progresso">Limpar progresso</button>
-        </div>
-        <div class="toolbar-group">
-          <button class="btn" id="btnChain" type="button" aria-pressed="false" aria-label="Mostrar cadeia de pré-requisitos completa">Cadeia inteira</button>
           <button class="btn" id="btnPDF" type="button" aria-label="Baixar mapa como PDF">Baixar PDF</button>
           <button class="btn" id="btnPNG" type="button" aria-label="Baixar mapa como imagem">Baixar foto</button>
           <button class="btn" id="btnArrowToggle" type="button" aria-label="Ajustar aparência do mapa">Ajustar mapa</button>
+          <label class="check"><input type="checkbox" id="btnChain"> Cadeia inteira</label>
+          <label class="check"><input type="checkbox" id="arrowColors"> Cor por disciplina</label>
         </div>
       </div>
     </div>
     <div class="arrow-panel" id="arrowPanel">
       <div class="tabs" id="arrowTabs"></div>
       <div id="arrowCtrls"></div>
-      <label class="check"><input type="checkbox" id="arrowColors"> Cor por disciplina de origem</label>
       <div class="arrow-actions"><button class="btn" type="button" id="btnSeed" aria-label="Sortear novo desvio aleatório para as setas">Sortear desvio</button><button class="btn" type="button" id="btnArrowReset" aria-label="Restaurar configuração padrão das setas">Restaurar padrão</button></div>
     </div>
     <div class="arrow-backdrop" id="arrowBackdrop"></div>

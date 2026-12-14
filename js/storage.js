@@ -13,6 +13,11 @@ try {
   Object.assign(arrowCfg, saved);
 } catch(e){}
 
+let chainMode = false;
+try {
+  chainMode = localStorage.getItem('unipathChain') === '1';
+} catch(e){}
+
 let currentTheme = localStorage.getItem('unipathTheme') || 'auto';
 
 let selectedCoursePath = null;
@@ -48,6 +53,12 @@ function clearStatus(){
 function saveArrows(){
   try {
     localStorage.setItem('unipathArrows', JSON.stringify(arrowCfg));
+  } catch(e){}
+}
+
+function saveChainMode(){
+  try {
+    localStorage.setItem('unipathChain', chainMode ? '1' : '0');
   } catch(e){}
 }
 
