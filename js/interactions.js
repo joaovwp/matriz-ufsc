@@ -55,6 +55,18 @@ function attachNodeInteractions(){
 
     aside.dataset.bound = '1';
   }
+
+  const priorityContent = document.getElementById('priorityContent');
+  if (priorityContent && !priorityContent.dataset.bound){
+    priorityContent.addEventListener('click', (e) => {
+      const btn = e.target.closest('.priority-item');
+      if (btn) {
+        e.stopPropagation();
+        selectCourse(btn.dataset.code);
+      }
+    });
+    priorityContent.dataset.bound = '1';
+  }
 }
 
 function chainOf(code, next){

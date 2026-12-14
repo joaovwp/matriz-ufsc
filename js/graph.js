@@ -334,7 +334,7 @@ function updateProgressBox(){
   const next = left.filter(c => !courseStatus[c] && !unlocked(c) && (allCourseMeta[c].prereqs||[]).every(p => !allCourseMeta[p] || done(p) || courseStatus[p]==='cursando'));
   const opt = all.filter(c => allCourseMeta[c].tipo === 'Op' && done(c));
   const pct = ha(ob) ? Math.round(100*(ha(ob)-ha(left))/ha(ob)) : 0;
-  const key = free.map(c => [c, left.filter(d => (allCourseMeta[d].prereqs||[]).includes(c)).length]).filter(x => x[1]).sort((a,b) => b[1]-a[1]).slice(0,3);
+  const key = free.map(c => [c, left.filter(d => (allCourseMeta[d].prereqs||[]).includes(c)).length]).filter(x => x[1]).sort((a,b) => b[1]-a[1]).slice(0,4);
   const stat = (n,l) => `<div class="stat"><b>${n}</b>${l}</div>`;
   document.getElementById('progressBox').innerHTML =
     `<div class="pbar"><i style="width:${pct}%"></i></div><div class="stats">` +
@@ -348,11 +348,11 @@ function updateProgressBox(){
   if (key.length) {
     prioritySection.classList.remove('hidden');
     priorityContent.innerHTML = key.map(([c,n]) => `
-      <div class="priority-item">
+      <button class="priority-item" data-code="${esc(c)}">
         <span class="priority-code">${esc(c)}</span>
         <span class="priority-name">${esc(allCourseMeta[c].name)}</span>
         <span class="priority-count">destrava ${n} disciplina${n > 1 ? 's' : ''}</span>
-      </div>
+      </button>
     `).join('');
   } else {
     prioritySection.classList.add('hidden');
